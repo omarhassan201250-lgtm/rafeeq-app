@@ -1,6 +1,6 @@
 {
-  "name": "رفيق القضاء والنوافل",
-  "short_name": "رفيق القضاء",
+  "name": "رفيق",
+  "short_name": "رفيق",
   "id": "/rafeeq-app/",
   "start_url": "./index.html",
   "scope": "./",
