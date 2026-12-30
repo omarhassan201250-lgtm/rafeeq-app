@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>رفيق القضاء والنوافل</title>
+  <title>رفيق</title>
 
   <link rel="manifest" href="manifest.json" />
   <script>
@@ -25,10 +25,11 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     * { -webkit-tap-highlight-color: transparent; font-family: 'Cairo', sans-serif; }
+    .quran-text { font-family: 'Amiri', serif; line-height: 2.25; }
     body { overscroll-behavior-y: none; }
     .tap-scale { transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease; }
     .tap-scale:active { transform: scale(0.95); }
@@ -49,8 +50,8 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="openAboutModal()" aria-label="عن التطبيق" class="tap-scale inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-600 dark:text-amber-400 font-extrabold text-lg">!</button>
           <div class="min-w-0">
-            <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">رفيق القضاء والنوافل</h1>
-            <p id="header-greeting" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">أهلاً بك • كل ركعة بتقرّبك</p>
+            <h1 class="text-base font-extrabold tracking-tight leading-tight truncate">رفيق</h1>
+            <p id="header-greeting" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">أهلاً بك • كل ركعة وآية بتقرّبك</p>
           </div>
         </div>
         <button onclick="switchTab('qada')" class="tap-scale flex-shrink-0 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 border border-amber-500/35 rounded-full px-3 py-1.5 text-xs">
@@ -80,12 +81,10 @@
             </div>
             <button onclick="fetchPrayerTimesByGPS()" class="tap-scale text-[10px] font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-700 dark:text-sky-300">تحديث المواقيت</button>
           </div>
-
           <div id="prayer-status-box" class="bg-white/85 dark:bg-slate-950/60 border border-sky-500/25 rounded-xl p-3 text-center space-y-0.5">
             <div id="prayer-status-label" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">جاري حساب الوقت...</div>
             <div id="prayer-status-value" class="text-lg font-extrabold text-sky-700 dark:text-sky-300">—</div>
           </div>
-
           <div id="prayer-times-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
         </div>
 
@@ -107,7 +106,118 @@
         </button>
       </section>
 
-      <!-- ==================== TAB 2: السنن والنوافل ==================== -->
+      <!-- ==================== TAB 2: القرآن (الحفظ + القراءة) ==================== -->
+      <section id="tab-quran" class="tab-view hidden space-y-4">
+        <!-- Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800/70 p-1 rounded-2xl border border-slate-200 dark:border-slate-700/60">
+          <button id="quran-mode-btn-hifz" onclick="setQuranMode('hifz')" class="tap-scale py-2 rounded-xl text-xs font-extrabold transition-colors">الحفظ والمراجعة</button>
+          <button id="quran-mode-btn-read" onclick="setQuranMode('read')" class="tap-scale py-2 rounded-xl text-xs font-extrabold transition-colors">القراءة (المصحف)</button>
+        </div>
+
+        <!-- ====== MODE: HIFZ ====== -->
+        <div id="quran-mode-hifz" class="space-y-4">
+          <div class="bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/75 dark:via-slate-800/90 dark:to-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3 shadow">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">نسبة الحفظ الكلي</div>
+                <h2 id="hifz-overall-pct" class="text-2xl font-extrabold">0.0%</h2>
+              </div>
+              <div class="text-left text-xs text-slate-500 space-y-0.5">
+                <div><strong id="hifz-pages-done" class="text-emerald-600 dark:text-emerald-400">0</strong> / 604 صفحة</div>
+                <div><strong id="hifz-surahs-done">0</strong> / 114 سورة مكتملة</div>
+                <div id="hifz-flagged-summary" class="text-[10px] text-amber-600 dark:text-amber-400"></div>
+              </div>
+            </div>
+            <div class="w-full h-3 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+              <div id="hifz-overall-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Revision Plan -->
+          <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">خطة مراجعة المحفوظ</h3>
+              <div class="flex items-center gap-1.5">
+                <input id="hifz-plan-days" type="number" min="1" max="365" value="7" class="w-14 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-center" />
+                <span class="text-[10px] text-slate-500">يوم</span>
+                <button onclick="generateHifzPlan()" class="tap-scale px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold">توليد</button>
+              </div>
+            </div>
+            <div id="hifz-plan-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Search & Filter -->
+          <div class="flex gap-2">
+            <input id="hifz-search" oninput="renderHifzSurahs()" type="text" placeholder="ابحث باسم السورة أو رقمها..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs outline-none" />
+            <select id="hifz-filter" onchange="renderHifzSurahs()" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold">
+              <option value="all">الكل</option>
+              <option value="memorized">محفوظ</option>
+              <option value="completed">مكتمل</option>
+              <option value="flagged">صفحات ضعيفة</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-center gap-3 text-[10px] text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> محفوظ</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> يحتاج تثبيت</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> ضعيف/مشكلة</span>
+          </div>
+
+          <div id="hifz-surahs-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- ====== MODE: READ ====== -->
+        <div id="quran-mode-read" class="hidden space-y-3">
+          <!-- Offline Download Box -->
+          <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold">المصحف أوفلاين (604 صفحة)</div>
+              <span id="quran-offline-status" class="text-[10px] font-bold text-slate-500">غير محمّل بالكامل</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+              <div id="quran-offline-bar" class="h-full bg-sky-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div class="flex gap-2">
+              <button id="quran-dl-btn" onclick="toggleDownloadFullQuran()" class="tap-scale flex-1 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">تحميل المصحف كاملاً</button>
+              <button onclick="clearQuranOfflineCache()" class="tap-scale px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold">مسح</button>
+            </div>
+            <div class="text-[10px] text-slate-500">يُفضّل التحميل الأول على Wi-Fi لتفادي استهلاك البيانات.</div>
+          </div>
+
+          <!-- Reader Controls -->
+          <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <select id="quran-read-surah" onchange="jumpToSurahStart(this.value)" class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold"></select>
+              <input id="quran-read-page-input" type="number" min="1" max="604" value="1" onchange="loadQuranPage(parseInt(this.value,10))" class="w-16 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-center" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button onclick="changeQuranFont(-2)" class="tap-scale px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">A-</button>
+                <button onclick="changeQuranFont(2)" class="tap-scale px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">A+</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="flagCurrentPage('yellow')" class="tap-scale px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-700 dark:text-amber-300 text-[10px] font-bold">🟡 تثبيت</button>
+                <button onclick="flagCurrentPage('red')" class="tap-scale px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-700 dark:text-rose-300 text-[10px] font-bold">🔴 ضعيفة</button>
+                <button onclick="flagCurrentPage(null)" class="tap-scale px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-900 text-[10px] font-bold">إزالة</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reader Page Box -->
+          <div id="quran-page-box" class="bg-amber-50/40 dark:bg-slate-900/80 border border-amber-500/25 rounded-2xl p-4 min-h-[260px] text-center">
+            <div id="quran-page-meta" class="text-[11px] font-bold text-amber-700 dark:text-amber-400 mb-3"></div>
+            <div id="quran-page-content" class="quran-text text-right text-slate-900 dark:text-slate-100" style="font-size: 22px;">اختر سورة أو صفحة للبدء...</div>
+          </div>
+
+          <!-- Prev / Next Page -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="shiftQuranPage(-1)" class="tap-scale py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">الصفحة السابقة</button>
+            <button onclick="shiftQuranPage(1)" class="tap-scale py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">الصفحة التالية</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: السنن والنوافل ==================== -->
       <section id="tab-nawafil" class="tab-view hidden space-y-4">
         <div class="bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/75 dark:via-slate-800/90 dark:to-slate-900 border border-emerald-500/25 rounded-2xl p-4 shadow space-y-3">
           <div class="grid grid-cols-2 gap-3">
@@ -137,7 +247,7 @@
         <div id="nawafil-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- ==================== TAB 3: القضاء ==================== -->
+      <!-- ==================== TAB 4: القضاء ==================== -->
       <section id="tab-qada" class="tab-view hidden space-y-4">
         <div class="bg-gradient-to-br from-slate-50 to-emerald-50/60 dark:from-slate-800 dark:via-slate-800/90 dark:to-emerald-950/50 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-4 space-y-3">
           <div class="flex items-start justify-between">
@@ -172,7 +282,6 @@
           </div>
         </div>
 
-        <!-- Pending Qada Confirmation Bar -->
         <div id="qada-pending-bar" class="hidden sticky bottom-2 z-20 bg-emerald-950/95 text-white border border-emerald-400/60 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-2">
           <div class="text-xs leading-snug min-w-0">
             <div class="font-extrabold text-emerald-300">تعديل قضاء بانتظار التأكيد</div>
@@ -187,11 +296,11 @@
         <div id="qada-cards-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- ==================== TAB 4: الإحصائيات ==================== -->
+      <!-- ==================== TAB 5: الإحصائيات ==================== -->
       <section id="tab-stats" class="tab-view hidden space-y-4">
         <div class="bg-slate-50 dark:bg-slate-800/80 border border-emerald-500/30 rounded-2xl p-4 space-y-3.5 shadow">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> السجل اليومي (فلتر حسب اليوم)</h3>
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span> السجل اليومي</h3>
             <div class="flex items-center gap-1.5">
               <button onclick="setStatsFilterQuick('today')" id="stats-btn-today" class="tap-scale px-2.5 py-1 rounded-lg text-[11px] font-bold border">اليوم</button>
               <button onclick="setStatsFilterQuick('yesterday')" id="stats-btn-yesterday" class="tap-scale px-2.5 py-1 rounded-lg text-[11px] font-bold border">أمس</button>
@@ -219,7 +328,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 5: الإعدادات ==================== -->
+      <!-- ==================== TAB 6: الإعدادات ==================== -->
       <section id="tab-settings" class="tab-view hidden space-y-4">
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-4">
           <h3 class="text-sm font-bold border-b border-slate-200 dark:border-slate-700/60 pb-2">الحساب والمظهر</h3>
@@ -239,28 +348,13 @@
             </div>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-700/50">
-            <div><div class="text-sm font-semibold">صفحة فروض اليوم</div><div class="text-[11px] text-slate-500">إضافة تبويب «فروض اليوم» وجعله الصفحة الافتراضية</div></div>
+            <div><div class="text-sm font-semibold">صفحة فروض اليوم</div><div class="text-[11px] text-slate-500">إضافة تبويب «اليوم» وجعله الافتراضي</div></div>
             <button id="settings-fard-switch" onclick="toggleDailyFardSetting()" class="w-12 h-7 rounded-full p-1 transition-colors flex items-center bg-slate-400"><span id="settings-fard-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition-transform translate-x-0"></span></button>
           </div>
           <div class="flex items-center justify-between">
             <div><div class="text-sm font-semibold">إظهار صلاة التراويح</div><div class="text-[11px] text-slate-500">تفعيلها في رمضان أو إخفاؤها</div></div>
             <button id="settings-taraweeh-switch" onclick="toggleTaraweehSetting()" class="w-12 h-7 rounded-full p-1 transition-colors flex items-center bg-slate-400"><span id="settings-taraweeh-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition-transform translate-x-0"></span></button>
           </div>
-        </div>
-
-        <div class="bg-slate-50 dark:bg-slate-800/60 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
-          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">🤖 مش متأكد من عدد الفوائت؟</div>
-          <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">انسخ هذا البرومبت وابعته لأي ذكاء اصطناعي عشان يسألك شوية أسئلة ويحسب لك العدد التقريبي.</p>
-          <button onclick="copyAIPrompt()" class="tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">نسخ برومبت حساب القضاء</button>
-        </div>
-
-        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-2.5">
-          <div class="text-xs font-bold">مواقيت الصلاة والتنبيه قبل الفرض بـ 15 دقيقة</div>
-          <div class="flex gap-2">
-            <button onclick="fetchPrayerTimesByGPS()" class="tap-scale flex-1 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">تحديث حسب موقعي</button>
-            <button onclick="requestNotifPermission()" class="tap-scale flex-1 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold">تفعيل الإشعارات</button>
-          </div>
-          <div id="prayer-times-preview" class="text-[11px] text-slate-500 bg-white dark:bg-slate-900/60 rounded-xl p-2.5 text-center">لم يتم جلب المواقيت بعد</div>
         </div>
 
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl overflow-hidden">
@@ -286,35 +380,78 @@
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-2 pb-2 pt-1.5">
-      <div id="bottom-nav-grid" class="grid grid-cols-4 gap-1">
-        <button id="nav-btn-today" onclick="switchTab('today')" data-tab="today" class="nav-btn hidden tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span class="text-[10px] font-bold mt-0.5">اليوم</span></button>
-        <button onclick="switchTab('nawafil')" data-tab="nawafil" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg><span class="text-[10px] font-bold mt-0.5">السنن</span></button>
-        <button onclick="switchTab('qada')" data-tab="qada" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span class="text-[10px] font-bold mt-0.5">القضاء</span></button>
-        <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg><span class="text-[10px] font-bold mt-0.5">الإحصائيات</span></button>
-        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="text-[10px] font-bold mt-0.5">الإعدادات</span></button>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800/80 px-1.5 pb-2 pt-1.5">
+      <div id="bottom-nav-grid" class="grid grid-cols-5 gap-1">
+        <button id="nav-btn-today" onclick="switchTab('today')" data-tab="today" class="nav-btn hidden tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">✓</span><span class="text-[9px] font-bold mt-0.5">اليوم</span></button>
+        <button onclick="switchTab('quran')" data-tab="quran" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">📖</span><span class="text-[9px] font-bold mt-0.5">القرآن</span></button>
+        <button onclick="switchTab('nawafil')" data-tab="nawafil" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">✨</span><span class="text-[9px] font-bold mt-0.5">السنن</span></button>
+        <button onclick="switchTab('qada')" data-tab="qada" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">↺</span><span class="text-[9px] font-bold mt-0.5">القضاء</span></button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">📊</span><span class="text-[9px] font-bold mt-0.5">إحصائيات</span></button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn tap-scale flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 dark:text-slate-400"><span class="text-xs leading-none">⚙</span><span class="text-[9px] font-bold mt-0.5">إعدادات</span></button>
       </div>
     </nav>
 
     <!-- Toast -->
     <div id="toast" class="hide fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-emerald-500/40 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 whitespace-nowrap"><span class="h-2 w-2 rounded-full bg-emerald-400"></span><span id="toast-message">تم الحفظ</span></div>
 
-    <!-- Backup Reminder Modal (Every 15 Qada prayers) -->
+    <!-- Surah Edit Modal -->
+    <div id="surah-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-emerald-500/35 rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="sm-title" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">سورة</h3>
+            <p id="sm-meta" class="text-[11px] text-slate-500"></p>
+          </div>
+          <button onclick="closeSurahModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button type="button" id="sm-mode-ayah" onclick="setSurahInputMode('ayah')" class="tap-scale py-1.5 rounded-lg text-[11px] font-extrabold">تحديد لحد آية</button>
+            <button type="button" id="sm-mode-page" onclick="setSurahInputMode('page')" class="tap-scale py-1.5 rounded-lg text-[11px] font-extrabold">تحديد لحد صفحة</button>
+          </div>
+
+          <div id="sm-box-ayah" class="space-y-1.5">
+            <label class="text-xs font-bold">رقم الآية المحفوظة حتى الآن</label>
+            <input id="sm-ayahs-input" type="number" min="0" oninput="syncModalFromAyah()" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-center" />
+          </div>
+
+          <div id="sm-box-page" class="hidden space-y-1.5">
+            <label class="text-xs font-bold">آخر صفحة محفوظة في السورة</label>
+            <input id="sm-page-input" type="number" min="1" max="604" oninput="syncModalFromPage()" class="w-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-center" />
+          </div>
+
+          <div id="sm-calc-preview" class="text-[11px] text-center font-bold text-emerald-600 dark:text-emerald-400"></div>
+
+          <div class="grid grid-cols-5 gap-1.5 text-[10px] font-bold">
+            <button type="button" onclick="setModalPct(0)" class="tap-scale py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800">0%</button>
+            <button type="button" onclick="setModalPct(0.25)" class="tap-scale py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800">25%</button>
+            <button type="button" onclick="setModalPct(0.5)" class="tap-scale py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800">50%</button>
+            <button type="button" onclick="setModalPct(0.75)" class="tap-scale py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800">75%</button>
+            <button type="button" onclick="setModalPct(1)" class="tap-scale py-1.5 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">100%</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-bold">تعليم صفحات السورة (اضغط للتبديل: عادي → أصفر → أحمر)</div>
+          <div id="sm-pages-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="openSurahInReader()" class="tap-scale py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 text-xs font-bold">فتح في القراءة</button>
+          <button onclick="saveSurahModal()" class="tap-scale py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">حفظ ✓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backup Reminder Modal -->
     <div id="backupReminderModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-      <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-emerald-500/35 p-5 space-y-4 shadow-2xl" dir="rtl">
+      <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-emerald-500/35 p-5 space-y-4 shadow-2xl">
         <div class="space-y-1">
           <h3 class="font-extrabold text-base text-emerald-600 dark:text-emerald-400">تذكير بنسخة احتياطية</h3>
-          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            سجّلت <span id="backupReminderCount" class="font-bold text-slate-900 dark:text-white">15</span> فرض قضاء. بياناتك محفوظة على جهازك فقط، فالأفضل تعمل تصدير (JSON) وتحفظه في أي مكان يريحك عشان ما يضيعش.
-          </p>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">سجّلت <span id="backupReminderCount" class="font-bold">15</span> فرض قضاء. يُفضّل تصدير نسخة (JSON) لحفظ بيانات القضاء والقرآن.</p>
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-          <input id="backupDontShowAgain" type="checkbox" class="rounded border-slate-500 bg-slate-800 text-emerald-500" />
-          <span>لا تظهر مجدداً</span>
-        </label>
-        <div class="flex gap-2 pt-1">
+        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="backupDontShowAgain" type="checkbox" class="rounded" /><span>لا تظهر مجدداً</span></label>
+        <div class="flex gap-2">
           <button onclick="exportFromReminder()" class="tap-scale flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">تصدير الآن</button>
-          <button onclick="dismissBackupReminder()" class="tap-scale px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold text-xs">لاحقاً</button>
+          <button onclick="dismissBackupReminder()" class="tap-scale px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-xs">لاحقاً</button>
         </div>
       </div>
     </div>
@@ -322,12 +459,12 @@
     <!-- About Modal -->
     <div id="about-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-amber-500/35 rounded-3xl p-5 space-y-3 shadow-2xl">
-        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-amber-600 dark:text-amber-400">فكرة التطبيق</h3><button onclick="closeAboutModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
+        <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-amber-600 dark:text-amber-400">عن تطبيق رفيق</h3><button onclick="closeAboutModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
         <ul class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pr-4">
-          <li><strong>القضاء:</strong> متابعة الصلوات الفائتة وحساب موعد الانتهاء.</li>
-          <li><strong>السنن والنوافل:</strong> عدّاد يومي وتراكمي مع السور المستحبة.</li>
-          <li><strong>صلوات اليوم:</strong> صفحة اختيارية من الإعدادات تعرض الهجري والمواقيت والعدّاد الذكي.</li>
-          <li><strong>الخصوصية:</strong> كل بياناتك محفوظة على جهازك فقط.</li>
+          <li><strong>القرآن:</strong> مصحف كامل للقراءة والتحميل أوفلاين + تتبع الحفظ بأشرطة ملوّنة للصفحات الضعيفة وخطة مراجعة.</li>
+          <li><strong>القضاء:</strong> متابعة الفوائت مع تأكيد صريح قبل الحفظ وحاسبة موعد الانتهاء.</li>
+          <li><strong>السنن والنوافل:</strong> عدّاد يومي وتراكمي وأذكار تفاعلية.</li>
+          <li><strong>الخصوصية:</strong> كل بياناتك محفوظة محلياً على جهازك فقط.</li>
         </ul>
         <button onclick="closeAboutModal()" class="tap-scale w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">تمام، فهمت</button>
       </div>
@@ -344,14 +481,8 @@
     <!-- Onboarding Modal -->
     <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
       <div class="w-full max-w-sm bg-white dark:bg-gradient-to-b dark:from-slate-900 dark:to-[#0f172a] border border-emerald-500/30 rounded-3xl p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
-        <div class="text-center space-y-1"><div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl">🌙</div><h2 class="text-lg font-extrabold">مرحباً بك في رفيق القضاء</h2><p class="text-[11px] text-slate-500">بياناتك محفوظة على جهازك فقط</p></div>
-        <div class="space-y-1.5">
-          <label for="onb-name" class="block text-xs font-bold text-emerald-700 dark:text-emerald-300 pr-1">تحب نناديك بـ إيه؟</label>
-          <div class="relative">
-            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-            <input id="onb-name" type="text" placeholder="اكتب اسمك هنا..." class="w-full bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/20 rounded-2xl pr-10 pl-4 py-3 text-sm font-bold outline-none" />
-          </div>
-        </div>
+        <div class="text-center space-y-1"><div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl">🌙</div><h2 class="text-lg font-extrabold">مرحباً بك في رفيق</h2><p class="text-[11px] text-slate-500">بياناتك محفوظة على جهازك فقط</p></div>
+        <div class="space-y-1.5"><label for="onb-name" class="block text-xs font-bold text-emerald-700 dark:text-emerald-300 pr-1">تحب نناديك بـ إيه؟</label><input id="onb-name" type="text" placeholder="اكتب اسمك هنا..." class="w-full bg-slate-100 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-2xl px-4 py-3 text-sm font-bold outline-none" /></div>
         <div class="space-y-2.5">
           <div class="text-xs font-bold pr-1">حساب الصلوات الفائتة (القضاء):</div>
           <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
@@ -359,16 +490,15 @@
             <button type="button" onclick="setOnbMode('manual')" id="onb-mode-manual" class="tap-scale py-2 rounded-xl border">إدخال يدوي</button>
             <button type="button" onclick="setOnbMode('default')" id="onb-mode-default" class="tap-scale py-2 rounded-xl border">الافتراضي</button>
           </div>
-          <div id="onb-calc-box" class="bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-3 space-y-2">
+          <div id="onb-calc-box" class="bg-slate-100 dark:bg-slate-800/60 rounded-2xl p-3 space-y-2">
             <div class="grid grid-cols-2 gap-2">
-              <div><label class="text-[10px] text-slate-500">سنوات فائتة</label><input id="onb-years" type="number" step="0.5" min="0" value="4.5" oninput="updateOnbPreview()" class="w-full mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-center outline-none" /></div>
-              <div><label class="text-[10px] text-slate-500">أشهر إضافية</label><input id="onb-months" type="number" min="0" value="0" oninput="updateOnbPreview()" class="w-full mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-center outline-none" /></div>
+              <div><label class="text-[10px] text-slate-500">سنوات فائتة</label><input id="onb-years" type="number" step="0.5" min="0" value="4.5" oninput="updateOnbPreview()" class="w-full mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-center" /></div>
+              <div><label class="text-[10px] text-slate-500">أشهر إضافية</label><input id="onb-months" type="number" min="0" value="0" oninput="updateOnbPreview()" class="w-full mt-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-2 py-2 text-xs font-bold text-center" /></div>
             </div>
-            <div class="text-center text-[11px] text-emerald-600 dark:text-emerald-400 font-bold" id="onb-calc-preview">الإجمالي: 1,643 يوم (8,215 فرض)</div>
+            <div class="text-center text-[11px] text-emerald-600 font-bold" id="onb-calc-preview"></div>
           </div>
-          <div id="onb-manual-box" class="hidden bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-3 space-y-1.5"><label class="text-[10px] text-slate-500">أدخل عدد الأيام الفائتة مباشرة:</label><input id="onb-manual-days" type="number" min="0" value="1640" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-center outline-none" /></div>
-          <div id="onb-default-box" class="hidden bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-3 text-center text-xs">القيمة الافتراضية: <strong class="text-amber-600 dark:text-amber-400">1,640 يوم (8,200 فرض)</strong></div>
-          <button type="button" onclick="copyAIPrompt()" class="tap-scale w-full py-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-700 dark:text-sky-300 text-[11px] font-bold">🤖 مش متأكد من العدد؟ انسخ برومبت للذكاء الاصطناعي ليساعدك</button>
+          <div id="onb-manual-box" class="hidden bg-slate-100 dark:bg-slate-800/60 rounded-2xl p-3"><input id="onb-manual-days" type="number" min="0" value="1640" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-center" /></div>
+          <div id="onb-default-box" class="hidden bg-slate-100 dark:bg-slate-800/60 rounded-2xl p-3 text-center text-xs">القيمة الافتراضية: <strong>1,640 يوم (8,200 فرض)</strong></div>
         </div>
         <button onclick="completeOnboarding()" class="tap-scale w-full py-3.5 rounded-2xl bg-gradient-to-l from-emerald-400 to-emerald-600 text-slate-950 font-extrabold text-sm shadow-lg">ابدأ رحلتك الآن ✨</button>
       </div>
@@ -378,36 +508,46 @@
     <div id="adhkar-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm max-h-[85vh] overflow-y-auto bg-white dark:bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between"><h3 class="text-base font-extrabold">أذكار بعد الصلاة والوضوء</h3><button onclick="closeAdhkarModal()" class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 font-bold">✕</button></div>
-        <div class="space-y-2"><div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">أذكار بعد الصلاة (تفاعلية)</div><div id="adhkar-list" class="space-y-2"></div></div>
-        <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-700/60">
-          <div class="text-xs font-bold text-amber-600 dark:text-amber-400">بعد الوضوء</div>
-          <div class="bg-slate-100 dark:bg-slate-800/75 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 text-xs leading-relaxed space-y-2">
-            <p class="font-bold">قال رسول الله ﷺ:</p>
-            <p class="font-semibold leading-loose">«مَنْ تَوَضَّأَ فَأَحْسَنَ الْوُضُوءَ، ثُمَّ قَالَ: أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، فُتِحَتْ لَهُ أَبْوَابُ الْجَنَّةِ الثَّمَانِيَةُ، يَدْخُلُ مِنْ أَيِّهَا شَاءَ».</p>
-            <p class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">رواه مسلم.</p>
-          </div>
-        </div>
+        <div id="adhkar-list" class="space-y-2"></div>
       </div>
     </div>
-
   </div>
 
   <script>
     const STORAGE_KEY = 'rafeeq_qada_nawafil_v5';
+    const QURAN_CACHE_NAME = 'rafeeq-quran-v1';
     const DEFAULT_QADA_PER_PRAYER = 1640;
-
     const QADA_BACKUP_STEP = 15;
-    const BACKUP_KEYS = {
-      loggedSincePrompt: 'rafeeq_qada_logged_since_backup_v1',
-      dismissedForever: 'rafeeq_backup_reminder_dismissed_v1'
-    };
+    const BACKUP_KEYS = { loggedSincePrompt: 'rafeeq_qada_logged_since_backup_v1', dismissedForever: 'rafeeq_backup_reminder_dismissed_v1' };
 
-    const AI_QADA_PROMPT = `عايزك تساعدني أحسب عدد الصلوات اللي فاتتني تقريباً عشان أبدأ أقضيها على رأي الجمهور.
-اسألني أسئلة بسيطة ومتسلسلة عن:
-1. سن البلوغ أو بداية الفترة اللي بدأت أفوت فيها صلوات.
-2. الفترات اللي كنت قاطع فيها تماماً أو منتظم فيها (مثلاً إعدادي، ثانوي، جامعة، رمضان).
-3. هل كانت كل الفروض واقعة في الفترات دي ولا فروض معينة؟
-وبعد ما أجاوبك، احسب لي الإجمالي بعدد الأيام وعدد الصلوات (فجر، ظهر، عصر، مغرب، عشاء) واقترح عليّ خطة سهلة ومناسبة ليومي.`;
+    // [number, name, ayahs, startPage, endPage]
+    const SURAHS = [
+      [1,'الفاتحة',7,1,1],[2,'البقرة',286,2,49],[3,'آل عمران',200,50,76],[4,'النساء',176,77,106],[5,'المائدة',120,106,127],
+      [6,'الأنعام',165,128,150],[7,'الأعراف',206,151,176],[8,'الأنفال',75,177,186],[9,'التوبة',129,187,207],[10,'يونس',109,208,221],
+      [11,'هود',123,221,235],[12,'يوسف',111,235,248],[13,'الرعد',43,249,255],[14,'إبراهيم',52,255,261],[15,'الحجر',99,262,267],
+      [16,'النحل',128,267,281],[17,'الإسراء',111,282,293],[18,'الكهف',110,293,304],[19,'مريم',98,305,312],[20,'طه',135,312,321],
+      [21,'الأنبياء',112,322,331],[22,'الحج',78,332,341],[23,'المؤمنون',118,342,349],[24,'النور',64,350,359],[25,'الفرقان',77,359,366],
+      [26,'الشعراء',227,367,376],[27,'النمل',93,377,385],[28,'القصص',88,385,396],[29,'العنكبوت',69,396,404],[30,'الروم',60,404,410],
+      [31,'لقمان',34,411,414],[32,'السجدة',30,415,417],[33,'الأحزاب',73,418,427],[34,'سبأ',54,428,434],[35,'فاطر',45,434,440],
+      [36,'يس',83,440,445],[37,'الصافات',182,446,452],[38,'ص',88,453,458],[39,'الزمر',75,458,467],[40,'غافر',85,467,476],
+      [41,'فصلت',54,477,482],[42,'الشورى',53,483,489],[43,'الزخرف',89,489,495],[44,'الدخان',59,496,498],[45,'الجاثية',37,499,502],
+      [46,'الأحقاف',35,502,506],[47,'محمد',38,507,510],[48,'الفتح',29,511,515],[49,'الحجرات',18,515,517],[50,'ق',45,518,520],
+      [51,'الذاريات',60,520,523],[52,'الطور',49,523,525],[53,'النجم',62,526,528],[54,'القمر',55,528,531],[55,'الرحمن',78,531,534],
+      [56,'الواقعة',96,534,537],[57,'الحديد',29,537,541],[58,'المجادلة',22,542,545],[59,'الحشر',24,545,548],[60,'الممتحنة',13,549,551],
+      [61,'الصف',14,551,552],[62,'الجمعة',11,553,554],[63,'المنافقون',11,554,555],[64,'التغابن',18,556,557],[65,'الطلاق',12,558,559],
+      [66,'التحريم',12,560,561],[67,'الملك',30,562,564],[68,'القلم',52,564,566],[69,'الحاقة',52,566,568],[70,'المعارج',44,568,570],
+      [71,'نوح',28,570,571],[72,'الجن',28,572,573],[73,'المزمل',20,574,575],[74,'المدثر',56,575,577],[75,'القيامة',40,577,578],
+      [76,'الإنسان',31,578,580],[77,'المرسلات',50,580,581],[78,'النبأ',40,582,583],[79,'النازعات',46,583,584],[80,'عبس',42,585,585],
+      [81,'التكوير',29,586,586],[82,'الانفطار',19,587,587],[83,'المطففين',36,587,589],[84,'الانشقاق',25,589,589],[85,'البروج',22,590,590],
+      [86,'الطارق',17,591,591],[87,'الأعلى',19,591,592],[88,'الغاشية',26,592,592],[89,'الفجر',30,593,594],[90,'البلد',20,594,594],
+      [91,'الشمس',15,595,595],[92,'الليل',21,595,596],[93,'الضحى',11,596,596],[94,'الشرح',8,596,596],[95,'التين',8,597,597],
+      [96,'العلق',19,597,597],[97,'القدر',5,598,598],[98,'البينة',8,598,599],[99,'الزلزلة',8,599,599],[100,'العاديات',11,599,600],
+      [101,'القارعة',11,600,600],[102,'التكاثر',8,600,600],[103,'العصر',3,601,601],[104,'الهمزة',9,601,601],[105,'الفيل',5,601,601],
+      [106,'قريش',4,602,602],[107,'الماعون',7,602,602],[108,'الكوثر',3,602,602],[109,'الكافرون',6,603,603],[110,'النصر',3,603,603],
+      [111,'المسد',5,603,603],[112,'الإخلاص',4,604,604],[113,'الفلق',5,604,604],[114,'الناس',6,604,604]
+    ];
+    const TOTAL_PAGES = 604;
+    const TOTAL_AYAHS = 6236;
 
     const FARD_PRAYERS = [
       { key: 'fajr', apiKey: 'Fajr', name: 'الفجر', icon: '🌅' },
@@ -418,227 +558,486 @@
     ];
 
     const NAWAFIL_ITEMS = [
-      { key: 'sunnah_fajr', name: 'سنة الفجر', subtitle: 'ركعتان قبل الفجر • يُستحب: الكافرون والإخلاص', icon: '🌅', chips: [2] },
-      { key: 'sunnah_dhuhr', name: 'سنة الظهر', subtitle: '4 قبلية (2+2) و 2 بعدية', icon: '☀️', chips: [2, 4] },
-      { key: 'sunnah_asr', name: 'سنة العصر', subtitle: '4 قبلية غير مؤكدة (2+2)', icon: '🌤️', chips: [2, 4] },
-      { key: 'sunnah_maghrib', name: 'سنة المغرب', subtitle: 'ركعتان بعدية • يُستحب: الكافرون والإخلاص', icon: '🌇', chips: [2] },
+      { key: 'sunnah_fajr', name: 'سنة الفجر', subtitle: 'ركعتان قبل الفجر', icon: '🌅', chips: [2] },
+      { key: 'sunnah_dhuhr', name: 'سنة الظهر', subtitle: '4 قبلية و 2 بعدية', icon: '☀️', chips: [2, 4] },
+      { key: 'sunnah_asr', name: 'سنة العصر', subtitle: '4 قبلية غير مؤكدة', icon: '🌤️', chips: [2, 4] },
+      { key: 'sunnah_maghrib', name: 'سنة المغرب', subtitle: 'ركعتان بعدية', icon: '🌇', chips: [2] },
       { key: 'sunnah_isha', name: 'سنة العشاء', subtitle: 'ركعتان بعدية', icon: '🌙', chips: [2] },
-      { key: 'duha', name: 'صلاة الضحى', subtitle: 'من 2 إلى 8 ركعات (صلاة الأوابين)', icon: '✨', chips: [2] },
+      { key: 'duha', name: 'صلاة الضحى', subtitle: 'من 2 إلى 8 ركعات', icon: '✨', chips: [2] },
       { key: 'tahiyyat_masjid', name: 'تحية المسجد', subtitle: 'ركعتان عند دخول المسجد', icon: '🕌', chips: [2] },
-      { key: 'sunnah_jumuah', name: 'سنن الجمعة', subtitle: '2 أو 4 بعدية (مؤكدة)', icon: '📿', chips: [2, 4] },
-      { key: 'qiyam', name: 'قيام الليل', subtitle: 'مثنى مثنى • تُقرأ بما تيسر', icon: '🌌', chips: [2] },
-      { key: 'witr', name: 'صلاة الوتر', subtitle: '1 أو 3 • يُستحب في الثلاث: الأعلى والكافرون والإخلاص', icon: '🕯️', chips: [1, 3] },
-      { key: 'taraweeh', name: 'صلاة التراويح', subtitle: 'قيام رمضان (مثنى مثنى)', icon: '🌙', chips: [2], isTaraweeh: true },
+      { key: 'sunnah_jumuah', name: 'سنن الجمعة', subtitle: '2 أو 4 بعدية', icon: '📿', chips: [2, 4] },
+      { key: 'qiyam', name: 'قيام الليل', subtitle: 'مثنى مثنى', icon: '🌌', chips: [2] },
+      { key: 'witr', name: 'صلاة الوتر', subtitle: '1 أو 3', icon: '🕯️', chips: [1, 3] },
+      { key: 'taraweeh', name: 'صلاة التراويح', subtitle: 'قيام رمضان', icon: '🌙', chips: [2], isTaraweeh: true },
     ];
 
     const ADHKAR_ITEMS = [
       { key: 'istighfar', text: 'أستغفر الله', target: 3 },
-      { key: 'salam', text: 'اللهم أنت السلام ومنك السلام تباركت يا ذا الجلال والإكرام', target: 1 },
-      { key: 'la_mania', text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، اللهم لا مانع لما أعطيت ولا معطي لما منعت ولا ينفع ذا الجد منك الجد', target: 1 },
       { key: 'subhan', text: 'سبحان الله', target: 33 },
       { key: 'hamd', text: 'الحمد لله', target: 33 },
       { key: 'akbar', text: 'الله أكبر', target: 33 },
-      { key: 'tahlil_100', text: 'لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير (تمام المائة)', target: 1 },
-      { key: 'kursi', text: 'آية الكرسي: ﴿اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', target: 1 },
-      { key: 'ikhlas', text: 'سورة الإخلاص (قل هو الله أحد)', target: 1 },
-      { key: 'falaq', text: 'سورة الفلق (قل أعوذ برب الفلق)', target: 1 },
-      { key: 'nas', text: 'سورة الناس (قل أعوذ برب الناس)', target: 1 },
-      { key: 'aenni', text: 'اللهم أعني على ذكرك وشكرك وحسن عبادتك', target: 1 },
-      { key: 'ilman_nafian', text: 'اللهم إني أسألك علماً نافعاً ورزقاً طيباً وعملاً متقبلاً (بعد الفجر)', target: 1 },
+      { key: 'kursi', text: 'آية الكرسي', target: 1 },
+      { key: 'ikhlas', text: 'سورة الإخلاص', target: 1 },
+      { key: 'falaq', text: 'سورة الفلق', target: 1 },
+      { key: 'nas', text: 'سورة الناس', target: 1 },
     ];
 
     function getDefaultState() {
       return {
         userName: '', onboardingDone: false, lastQadaUpdateDate: null,
         prayerTimes: null, hijriDate: '',
-        settings: { showTaraweeh: false, showDailyFard: false, qadaPace: 1, theme: 'dark' },
+        settings: { showTaraweeh: false, showDailyFard: false, qadaPace: 1, theme: 'dark', quranFontSize: 22 },
         qadaInitial: { fajr: DEFAULT_QADA_PER_PRAYER, dhuhr: DEFAULT_QADA_PER_PRAYER, asr: DEFAULT_QADA_PER_PRAYER, maghrib: DEFAULT_QADA_PER_PRAYER, isha: DEFAULT_QADA_PER_PRAYER },
         qadaDone: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
         qadaLogs: {}, nawafilLogs: {}, dailyFardLogs: {}, adhkarCounts: {},
+        quran: { surahs: {}, pageFlags: {}, lastPage: 1, plan: { days: 7, chunks: [], doneDays: {} } }
       };
     }
 
     let state = loadState(), selectedDateStr = getTodayDateStr(), statsFilterDateStr = getTodayDateStr(), toastTimer = null, onbMode = 'calc', lastNotifKey = null;
-    let pendingQadaDelta = {};
-    let qadaDirty = false;
+    let pendingQadaDelta = {}, qadaDirty = false;
+    let quranMode = 'hifz', surahInputMode = 'ayah', currentModalSurahNum = null, isDownloadingQuran = false, abortQuranDownload = false;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rafeeq_qada_nawafil_v4') || localStorage.getItem('rafeeq_qada_nawafil_v3');
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rafeeq_qada_nawafil_v4');
         if (!raw) return getDefaultState();
         const p = JSON.parse(raw);
-        return { ...getDefaultState(), ...p, settings: { ...getDefaultState().settings, ...(p.settings || {}) }, qadaInitial: { ...getDefaultState().qadaInitial, ...(p.qadaInitial || {}) }, qadaDone: { ...getDefaultState().qadaDone, ...(p.qadaDone || {}) }, qadaLogs: p.qadaLogs || {}, nawafilLogs: p.nawafilLogs || {}, dailyFardLogs: p.dailyFardLogs || {}, adhkarCounts: p.adhkarCounts || {} };
+        const def = getDefaultState();
+        return { ...def, ...p, settings: { ...def.settings, ...(p.settings || {}) }, qadaInitial: { ...def.qadaInitial, ...(p.qadaInitial || {}) }, qadaDone: { ...def.qadaDone, ...(p.qadaDone || {}) }, quran: { ...def.quran, ...(p.quran || {}), surahs: p.quran?.surahs || {}, pageFlags: p.quran?.pageFlags || {}, plan: { ...def.quran.plan, ...(p.quran?.plan || {}) } } };
       } catch { return getDefaultState(); }
     }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
-    // ==================== UPDATE & CACHE CHECK ====================
     async function checkAndUpdateApp() {
       showToast('جاري التحقق من التحديث...');
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
+          await Promise.all(keys.filter(k => k !== QURAN_CACHE_NAME).map(k => caches.delete(k)));
         }
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
           for (const reg of regs) await reg.update();
         }
-        window.location.reload();
-      } catch {
-        window.location.reload();
-      }
-    }
-
-    // ==================== BACKUP REMINDER (EVERY 15 QADA) ====================
-    function onQadaLogged(count = 1) {
-      if (count <= 0) return;
-      if (localStorage.getItem(BACKUP_KEYS.dismissedForever) === '1') return;
-      const current = Number(localStorage.getItem(BACKUP_KEYS.loggedSincePrompt) || '0') + count;
-      localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, String(current));
-      if (current >= QADA_BACKUP_STEP) openBackupReminder(current);
-    }
-
-    function openBackupReminder(currentCount) {
-      const modal = document.getElementById('backupReminderModal');
-      const countEl = document.getElementById('backupReminderCount');
-      const checkEl = document.getElementById('backupDontShowAgain');
-      if (!modal) return;
-      if (countEl) countEl.textContent = String(currentCount);
-      if (checkEl) checkEl.checked = false;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBackupReminder() {
-      const modal = document.getElementById('backupReminderModal');
-      const checkEl = document.getElementById('backupDontShowAgain');
-      if (checkEl && checkEl.checked) localStorage.setItem(BACKUP_KEYS.dismissedForever, '1');
-      localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, '0');
-      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
-    }
-    function dismissBackupReminder() { closeBackupReminder(); }
-    function exportFromReminder() { exportData(); closeBackupReminder(); }
-
-    // ==================== HIJRI & PRAYER TIMES ====================
-    function getFallbackHijri() {
-      try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()) + ' هـ'; }
-      catch { return ''; }
-    }
-    function cleanTime(t) { return (t || '').split(' ')[0].slice(0, 5); }
-
-    async function fetchPrayerTimesByCityOrCoords(lat, lon) {
-      try {
-        const url = (lat != null && lon != null)
-          ? `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=5`
-          : `https://api.aladhan.com/v1/timingsByCity?city=Mansoura&country=Egypt&method=5`;
-        const r = await fetch(url);
-        const j = await r.json();
-        if (j?.data?.timings) {
-          state.prayerTimes = {
-            Fajr: cleanTime(j.data.timings.Fajr),
-            Dhuhr: cleanTime(j.data.timings.Dhuhr),
-            Asr: cleanTime(j.data.timings.Asr),
-            Maghrib: cleanTime(j.data.timings.Maghrib),
-            Isha: cleanTime(j.data.timings.Isha),
-          };
-          const h = j.data.date?.hijri;
-          if (h) state.hijriDate = `${h.day} ${h.month?.ar || ''} ${h.year} هـ`;
-          saveState();
-          renderTodayPrayerBox();
-          renderSettings();
-          return true;
-        }
       } catch {}
-      return false;
+      window.location.reload();
     }
 
-    function fetchPrayerTimesByGPS() {
-      if (!navigator.geolocation) { fetchPrayerTimesByCityOrCoords(); return showToast('تم التحديث بمواقيت المنصورة'); }
-      showToast('جاري تحديث المواقيت...');
-      navigator.geolocation.getCurrentPosition(
-        async pos => { await fetchPrayerTimesByCityOrCoords(pos.coords.latitude, pos.coords.longitude); showToast('تم تحديث المواقيت ✓'); },
-        async () => { await fetchPrayerTimesByCityOrCoords(); showToast('تم التحديث بمواقيت المنصورة'); }
-      );
+    // ==================== QURAN: HIFZ & READER ====================
+    function getSurahPagesSaved(num, ayahs, sp, ep, savedAyahs) {
+      const pageCount = ep - sp + 1;
+      if (savedAyahs <= 0) return 0;
+      if (savedAyahs >= ayahs) return pageCount;
+      return Math.min(pageCount, Math.max(1, Math.round((savedAyahs / ayahs) * pageCount)));
     }
 
-    function renderTodayPrayerBox() {
-      const todayKey = getTodayDateStr();
-      document.getElementById('today-date-label').textContent = getArabicFullDate(todayKey);
-      document.getElementById('hijri-date-text').textContent = state.hijriDate || getFallbackHijri() || 'التاريخ الهجري';
+    function setQuranMode(mode) {
+      quranMode = mode;
+      document.getElementById('quran-mode-hifz').classList.toggle('hidden', mode !== 'hifz');
+      document.getElementById('quran-mode-read').classList.toggle('hidden', mode !== 'read');
+      const act = 'tap-scale py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow';
+      const inact = 'tap-scale py-2 rounded-xl text-xs font-bold text-slate-500 dark:text-slate-400';
+      document.getElementById('quran-mode-btn-hifz').className = mode === 'hifz' ? act : inact;
+      document.getElementById('quran-mode-btn-read').className = mode === 'read' ? act : inact;
+      if (mode === 'hifz') renderHifz();
+      else { initQuranReaderSelect(); loadQuranPage(state.quran.lastPage || 1); updateOfflineStatus(); }
+    }
 
-      const grid = document.getElementById('prayer-times-grid');
-      if (!state.prayerTimes) {
-        grid.innerHTML = `<div class="col-span-5 text-[11px] text-slate-500 py-1">جاري تحميل المواقيت...</div>`;
-        return;
-      }
+    function renderHifz() {
+      let pagesDone = 0, surahsDone = 0, yellowCnt = 0, redCnt = 0;
+      SURAHS.forEach(([num, , ayahs, sp, ep]) => {
+        const saved = Math.min(ayahs, Number(state.quran.surahs[num] || 0));
+        pagesDone += getSurahPagesSaved(num, ayahs, sp, ep, saved);
+        if (saved >= ayahs) surahsDone++;
+      });
+      Object.values(state.quran.pageFlags).forEach(v => { if (v === 'yellow') yellowCnt++; if (v === 'red') redCnt++; });
+      pagesDone = Math.min(TOTAL_PAGES, pagesDone);
+      const pct = (pagesDone / TOTAL_PAGES) * 100;
+      document.getElementById('hifz-overall-pct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('hifz-pages-done').textContent = pagesDone.toLocaleString('en-US');
+      document.getElementById('hifz-surahs-done').textContent = surahsDone;
+      document.getElementById('hifz-overall-bar').style.width = `${Math.min(100, pct)}%`;
+      document.getElementById('hifz-flagged-summary').textContent = (yellowCnt || redCnt) ? `🟡 ${yellowCnt} تثبيت • 🔴 ${redCnt} ضعيفة` : '';
+      document.getElementById('hifz-plan-days').value = state.quran.plan?.days || 7;
+      renderHifzPlan();
+      renderHifzSurahs();
+    }
 
-      const now = new Date();
-      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-
-      const entries = FARD_PRAYERS.map(p => {
-        const [h, m] = cleanTime(state.prayerTimes[p.apiKey]).split(':').map(Number);
-        return { ...p, timeStr: cleanTime(state.prayerTimes[p.apiKey]), sec: (h || 0) * 3600 + (m || 0) * 60 };
+    function renderHifzSurahs() {
+      const q = (document.getElementById('hifz-search').value || '').trim();
+      const filter = document.getElementById('hifz-filter').value;
+      const list = SURAHS.filter(([num, name, ayahs, sp, ep]) => {
+        if (q && !name.includes(q) && !String(num).includes(q)) return false;
+        const saved = Number(state.quran.surahs[num] || 0);
+        let hasFlag = false;
+        for (let pg = sp; pg <= ep; pg++) if (state.quran.pageFlags[pg]) hasFlag = true;
+        if (filter === 'memorized') return saved > 0;
+        if (filter === 'completed') return saved >= ayahs;
+        if (filter === 'flagged') return hasFlag;
+        return true;
       });
 
-      let prevIdx = -1;
-      for (let i = 0; i < entries.length; i++) {
-        if (nowSec >= entries[i].sec) prevIdx = i;
-      }
-
-      const nextPrayer = prevIdx === -1
-        ? { ...entries[0], sec: entries[0].sec + 86400 }
-        : (prevIdx < entries.length - 1 ? entries[prevIdx + 1] : { ...entries[0], sec: entries[0].sec + 86400 });
-
-      const prevPrayer = prevIdx >= 0 ? entries[prevIdx] : { ...entries[entries.length - 1], sec: entries[entries.length - 1].sec - 86400 };
-      const elapsedSec = Math.max(0, nowSec - prevPrayer.sec);
-      const remainingSec = Math.max(0, nextPrayer.sec - nowSec);
-
-      const labelEl = document.getElementById('prayer-status-label');
-      const valEl = document.getElementById('prayer-status-value');
-
-      if (elapsedSec < 25 * 60) {
-        const mins = Math.max(1, Math.floor(elapsedSec / 60));
-        labelEl.textContent = `مضى على أذان ${prevPrayer.name}`;
-        valEl.textContent = `${mins} ${mins === 1 ? 'دقيقة' : mins === 2 ? 'دقيقتان' : mins <= 10 ? 'دقائق' : 'دقيقة'}`;
-      } else {
-        const hrs = Math.floor(remainingSec / 3600);
-        const mins = Math.floor((remainingSec % 3600) / 60);
-        const secs = remainingSec % 60;
-        const fmt = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        labelEl.textContent = `متبقي على ${nextPrayer.name}`;
-        valEl.textContent = fmt;
-      }
-
-      grid.innerHTML = entries.map((e, idx) => {
-        const isNext = (prevIdx === -1 && idx === 0) || (prevIdx < entries.length - 1 && idx === prevIdx + 1) || (prevIdx === entries.length - 1 && idx === 0);
+      document.getElementById('hifz-surahs-list').innerHTML = list.map(([num, name, ayahs, sp, ep]) => {
+        const saved = Math.min(ayahs, Number(state.quran.surahs[num] || 0));
+        const pageCount = ep - sp + 1;
+        const savedPages = getSurahPagesSaved(num, ayahs, sp, ep, saved);
+        const pct = Math.round((saved / ayahs) * 100);
+        const segments = [];
+        for (let pg = sp; pg <= ep; pg++) {
+          const fl = state.quran.pageFlags[pg];
+          const isCovered = (pg - sp + 1) <= savedPages;
+          const color = fl === 'red' ? 'bg-rose-500' : fl === 'yellow' ? 'bg-amber-400' : isCovered ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700';
+          segments.push(`<div title="ص ${pg}" class="h-2.5 flex-1 ${color} rounded-sm"></div>`);
+        }
         return `
-          <div class="rounded-xl p-1.5 border ${isNext ? 'bg-sky-500/15 border-sky-400 text-sky-700 dark:text-sky-300' : 'bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/50'}">
-            <div class="text-[10px] font-bold">${e.name}</div>
-            <div class="text-[11px] font-extrabold mt-0.5">${e.timeStr}</div>
-          </div>
+          <button onclick="openSurahModal(${num})" class="tap-scale w-full text-right bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-center">${num}</span>
+                <div>
+                  <div class="text-sm font-bold">${name}</div>
+                  <div class="text-[10px] text-slate-500">${ayahs} آية • ص ${sp}${ep > sp ? '-' + ep : ''}</div>
+                </div>
+              </div>
+              <div class="text-left">
+                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">${pct}%</div>
+                <div class="text-[10px] text-slate-500">${savedPages}/${pageCount} ص • ${saved}/${ayahs} آية</div>
+              </div>
+            </div>
+            <div class="flex gap-0.5 w-full">${segments.join('')}</div>
+          </button>
+        `;
+      }).join('') || `<div class="text-center text-xs text-slate-500 py-6">لا توجد سور مطابقة</div>`;
+    }
+
+    function setSurahInputMode(mode) {
+      surahInputMode = mode;
+      document.getElementById('sm-box-ayah').classList.toggle('hidden', mode !== 'ayah');
+      document.getElementById('sm-box-page').classList.toggle('hidden', mode !== 'page');
+      const act = 'tap-scale py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950';
+      const inact = 'tap-scale py-1.5 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400';
+      document.getElementById('sm-mode-ayah').className = mode === 'ayah' ? act : inact;
+      document.getElementById('sm-mode-page').className = mode === 'page' ? act : inact;
+    }
+
+    function openSurahModal(num) {
+      currentModalSurahNum = num;
+      const [, name, ayahs, sp, ep] = SURAHS.find(s => s[0] === num);
+      const saved = Math.min(ayahs, Number(state.quran.surahs[num] || 0));
+      const savedPages = getSurahPagesSaved(num, ayahs, sp, ep, saved);
+      document.getElementById('sm-title').textContent = `سورة ${name}`;
+      document.getElementById('sm-meta').textContent = `${ayahs} آية • الصفحات ${sp} إلى ${ep}`;
+      const ayahInp = document.getElementById('sm-ayahs-input');
+      const pageInp = document.getElementById('sm-page-input');
+      ayahInp.max = ayahs;
+      ayahInp.value = saved;
+      pageInp.min = sp - 1;
+      pageInp.max = ep;
+      pageInp.value = saved > 0 ? Math.min(ep, sp + savedPages - 1) : sp - 1;
+      setSurahInputMode('ayah');
+      updateSurahModalPreview();
+      renderSurahModalPages(sp, ep);
+      document.getElementById('surah-modal').classList.remove('hidden');
+    }
+
+    function syncModalFromAyah() {
+      if (!currentModalSurahNum) return;
+      const [, , ayahs, sp, ep] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      const val = Math.max(0, Math.min(ayahs, parseInt(document.getElementById('sm-ayahs-input').value, 10) || 0));
+      const pageCount = ep - sp + 1;
+      const pagesSaved = getSurahPagesSaved(currentModalSurahNum, ayahs, sp, ep, val);
+      document.getElementById('sm-page-input').value = val > 0 ? Math.min(ep, sp + Math.min(pageCount, pagesSaved) - 1) : sp - 1;
+      updateSurahModalPreview();
+    }
+
+    function syncModalFromPage() {
+      if (!currentModalSurahNum) return;
+      const [, , ayahs, sp, ep] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      const pageCount = ep - sp + 1;
+      const pg = Math.max(sp - 1, Math.min(ep, parseInt(document.getElementById('sm-page-input').value, 10) || (sp - 1)));
+      const pagesSaved = Math.max(0, pg - sp + 1);
+      const ayahsApprox = pagesSaved >= pageCount ? ayahs : Math.round((pagesSaved / pageCount) * ayahs);
+      document.getElementById('sm-ayahs-input').value = ayahsApprox;
+      updateSurahModalPreview();
+    }
+
+    function updateSurahModalPreview() {
+      if (!currentModalSurahNum) return;
+      const [, , ayahs, sp, ep] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      const saved = Math.max(0, Math.min(ayahs, parseInt(document.getElementById('sm-ayahs-input').value, 10) || 0));
+      const pageCount = ep - sp + 1;
+      const savedPages = getSurahPagesSaved(currentModalSurahNum, ayahs, sp, ep, saved);
+      const pct = Math.round((saved / ayahs) * 100);
+      document.getElementById('sm-calc-preview').textContent = `النسبة: ${pct}% • ${savedPages} / ${pageCount} صفحة • ${saved} / ${ayahs} آية`;
+    }
+
+    function closeSurahModal() { document.getElementById('surah-modal').classList.add('hidden'); }
+    function setModalPct(ratio) {
+      if (!currentModalSurahNum) return;
+      const [, , ayahs] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      document.getElementById('sm-ayahs-input').value = Math.round(ayahs * ratio);
+      syncModalFromAyah();
+    }
+    function renderSurahModalPages(sp, ep) {
+      const items = [];
+      for (let pg = sp; pg <= ep; pg++) {
+        const fl = state.quran.pageFlags[pg];
+        const cls = fl === 'red' ? 'bg-rose-500 text-white border-rose-400' : fl === 'yellow' ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700';
+        items.push(`<button onclick="cyclePageFlag(${pg}, ${sp}, ${ep})" class="tap-scale px-2 py-1 rounded-lg border text-[11px] font-bold ${cls}">${pg}</button>`);
+      }
+      document.getElementById('sm-pages-grid').innerHTML = items.join('');
+    }
+    function cyclePageFlag(pg, sp, ep) {
+      const cur = state.quran.pageFlags[pg];
+      if (!cur) state.quran.pageFlags[pg] = 'yellow';
+      else if (cur === 'yellow') state.quran.pageFlags[pg] = 'red';
+      else delete state.quran.pageFlags[pg];
+      saveState();
+      renderSurahModalPages(sp, ep);
+      renderHifz();
+    }
+    function saveSurahModal() {
+      if (!currentModalSurahNum) return;
+      const [, , ayahs] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      if (surahInputMode === 'page') syncModalFromPage();
+      const val = Math.max(0, Math.min(ayahs, parseInt(document.getElementById('sm-ayahs-input').value, 10) || 0));
+      state.quran.surahs[currentModalSurahNum] = val;
+      saveState();
+      closeSurahModal();
+      renderHifz();
+      showToast('تم حفظ تقدم السورة ✓');
+    }
+    function openSurahInReader() {
+      if (!currentModalSurahNum) return;
+      const [, , , sp] = SURAHS.find(s => s[0] === currentModalSurahNum);
+      closeSurahModal();
+      setQuranMode('read');
+      loadQuranPage(sp);
+    }
+
+    function generateHifzPlan() {
+      const days = Math.max(1, Math.min(365, parseInt(document.getElementById('hifz-plan-days').value, 10) || 7));
+      const memorized = SURAHS.filter(([num]) => Number(state.quran.surahs[num] || 0) > 0)
+        .map(([num, name, ayahs, sp, ep]) => {
+          const flags = [];
+          for (let pg = sp; pg <= ep; pg++) if (state.quran.pageFlags[pg]) flags.push({ pg, level: state.quran.pageFlags[pg] });
+          return { num, name, saved: Math.min(ayahs, Number(state.quran.surahs[num] || 0)), flags };
+        });
+      if (!memorized.length) return showToast('حدّد سور محفوظة أولاً');
+
+      memorized.sort((a, b) => (b.flags.length > 0 ? 1 : 0) - (a.flags.length > 0 ? 1 : 0) || b.saved - a.saved);
+      const buckets = Array.from({ length: Math.min(days, memorized.length) }, () => ({ items: [], total: 0 }));
+      memorized.forEach(item => {
+        buckets.sort((a, b) => a.total - b.total);
+        buckets[0].items.push(item);
+        buckets[0].total += item.saved;
+      });
+      state.quran.plan = { days, chunks: buckets.map(b => b.items), doneDays: {} };
+      saveState();
+      renderHifzPlan();
+      showToast('تم توليد خطة المراجعة ✓');
+    }
+
+    function togglePlanDay(idx) {
+      state.quran.plan.doneDays[idx] = !state.quran.plan.doneDays[idx];
+      saveState();
+      renderHifzPlan();
+    }
+
+    function renderHifzPlan() {
+      const plan = state.quran.plan;
+      const el = document.getElementById('hifz-plan-list');
+      if (!plan?.chunks?.length) {
+        el.innerHTML = `<div class="text-slate-500 text-center py-2">اختر عدد الأيام واضغط «توليد» لعمل جدول مراجعة للمحفوظ.</div>`;
+        return;
+      }
+      el.innerHTML = plan.chunks.map((items, idx) => {
+        const done = !!plan.doneDays[idx];
+        const label = items.map(it => {
+          const badge = it.flags?.some(f => f.level === 'red') ? '🔴' : it.flags?.length ? '🟡' : '';
+          return `${it.name}${badge}`;
+        }).join('، ');
+        return `
+          <button onclick="togglePlanDay(${idx})" class="tap-scale w-full text-right rounded-xl border p-2.5 flex items-center justify-between gap-2 ${done ? 'bg-emerald-500/15 border-emerald-500/40 line-through opacity-75' : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-700'}">
+            <div class="min-w-0"><span class="font-extrabold text-emerald-600 dark:text-emerald-400">اليوم ${idx + 1}:</span> <span class="text-slate-700 dark:text-slate-200">${label}</span></div>
+            <span class="w-5 h-5 rounded-full border flex-shrink-0 flex items-center justify-center text-[10px] font-bold ${done ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-400 text-transparent'}">✓</span>
+          </button>
         `;
       }).join('');
     }
 
-    // ==================== THEME & HELPERS ====================
+    function initQuranReaderSelect() {
+      const sel = document.getElementById('quran-read-surah');
+      if (sel.options.length) return;
+      sel.innerHTML = SURAHS.map(([num, name, , sp]) => `<option value="${sp}">${num}. ${name}</option>`).join('');
+    }
+    function jumpToSurahStart(sp) { loadQuranPage(parseInt(sp, 10) || 1); }
+    function shiftQuranPage(d) { loadQuranPage((state.quran.lastPage || 1) + d); }
+    function changeQuranFont(d) {
+      state.settings.quranFontSize = Math.max(16, Math.min(36, (state.settings.quranFontSize || 22) + d));
+      document.getElementById('quran-page-content').style.fontSize = `${state.settings.quranFontSize}px`;
+      saveState();
+    }
+    function flagCurrentPage(level) {
+      const pg = state.quran.lastPage || 1;
+      if (!level) delete state.quran.pageFlags[pg];
+      else state.quran.pageFlags[pg] = level;
+      saveState();
+      updateCurrentPageMeta();
+      showToast(level ? `تم تعليم صفحة ${pg}` : `تم إزالة العلامة عن صفحة ${pg}`);
+    }
+    function updateCurrentPageMeta() {
+      const pg = state.quran.lastPage || 1;
+      const fl = state.quran.pageFlags[pg];
+      const badge = fl === 'red' ? ' • 🔴 ضعيفة' : fl === 'yellow' ? ' • 🟡 تحتاج تثبيت' : '';
+      document.getElementById('quran-page-meta').textContent = `صفحة ${pg} / 604${badge}`;
+    }
+
+    async function loadQuranPage(pageNum) {
+      const pg = Math.max(1, Math.min(604, pageNum || 1));
+      state.quran.lastPage = pg;
+      saveState();
+      document.getElementById('quran-read-page-input').value = pg;
+      document.getElementById('quran-page-content').style.fontSize = `${state.settings.quranFontSize || 22}px`;
+      updateCurrentPageMeta();
+      const box = document.getElementById('quran-page-content');
+      box.textContent = 'جاري تحميل الصفحة...';
+      const url = `https://api.alquran.cloud/v1/page/${pg}/quran-uthmani`;
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        const ayahs = json?.data?.ayahs || [];
+        if (!ayahs.length) throw new Error('empty');
+        let html = '', lastSurah = null;
+        ayahs.forEach(a => {
+          if (a.surah?.number !== lastSurah) {
+            lastSurah = a.surah?.number;
+            html += `<div class="text-center font-bold text-sm text-emerald-700 dark:text-emerald-400 my-2">﴿ ${a.surah?.name || ''} ﴾</div>`;
+          }
+          html += `${a.text} <span class="text-amber-600 dark:text-amber-400 text-base">﴿${a.numberInSurah}﴾</span> `;
+        });
+        box.innerHTML = html;
+      } catch {
+        box.textContent = 'تعذر تحميل الصفحة. تأكد من الاتصال بالإنترنت أو حمّل المصحف أوفلاين.';
+      }
+    }
+
+    async function updateOfflineStatus() {
+      if (!('caches' in window)) return;
+      try {
+        const cache = await caches.open(QURAN_CACHE_NAME);
+        const keys = await cache.keys();
+        const count = Math.min(604, keys.length);
+        document.getElementById('quran-offline-status').textContent = `${count} / 604 صفحة محفوظة`;
+        document.getElementById('quran-offline-bar').style.width = `${Math.round((count / 604) * 100)}%`;
+      } catch {}
+    }
+
+    async function toggleDownloadFullQuran() {
+      const btn = document.getElementById('quran-dl-btn');
+      if (isDownloadingQuran) {
+        abortQuranDownload = true;
+        btn.textContent = 'جاري الإيقاف...';
+        return;
+      }
+      if (!('caches' in window)) return showToast('المتصفح لا يدعم التخزين أوفلاين');
+      isDownloadingQuran = true;
+      abortQuranDownload = false;
+      btn.textContent = 'إيقاف التحميل';
+      const cache = await caches.open(QURAN_CACHE_NAME);
+      for (let pg = 1; pg <= 604; pg++) {
+        if (abortQuranDownload) break;
+        const url = `https://api.alquran.cloud/v1/page/${pg}/quran-uthmani`;
+        const exists = await cache.match(url);
+        if (!exists) {
+          try {
+            const res = await fetch(url);
+            if (res.ok) await cache.put(url, res);
+          } catch {}
+        }
+        if (pg % 5 === 0 || pg === 604) {
+          document.getElementById('quran-offline-status').textContent = `${pg} / 604 صفحة`;
+          document.getElementById('quran-offline-bar').style.width = `${Math.round((pg / 604) * 100)}%`;
+        }
+      }
+      isDownloadingQuran = false;
+      btn.textContent = 'تحميل المصحف كاملاً';
+      updateOfflineStatus();
+      showToast(abortQuranDownload ? 'تم إيقاف التحميل مؤقتاً' : 'تم تحميل المصحف كاملاً ✓');
+    }
+
+    async function clearQuranOfflineCache() {
+      if (!('caches' in window)) return;
+      await caches.delete(QURAN_CACHE_NAME);
+      updateOfflineStatus();
+      showToast('تم مسح الكاش القرآني');
+    }
+
+    // ==================== BACKUP REMINDER (EVERY 15 QADA) ====================
+    function onQadaLogged(count = 1) {
+      if (count <= 0 || localStorage.getItem(BACKUP_KEYS.dismissedForever) === '1') return;
+      const current = Number(localStorage.getItem(BACKUP_KEYS.loggedSincePrompt) || '0') + count;
+      localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, String(current));
+      if (current >= QADA_BACKUP_STEP) {
+        document.getElementById('backupReminderCount').textContent = String(current);
+        document.getElementById('backupDontShowAgain').checked = false;
+        const m = document.getElementById('backupReminderModal');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      }
+    }
+    function closeBackupReminder() {
+      if (document.getElementById('backupDontShowAgain').checked) localStorage.setItem(BACKUP_KEYS.dismissedForever, '1');
+      localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, '0');
+      const m = document.getElementById('backupReminderModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function dismissBackupReminder() { closeBackupReminder(); }
+    function exportFromReminder() { exportData(); closeBackupReminder(); }
+
+    // ==================== PRAYER TIMES ====================
+    function getFallbackHijri() { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()) + ' هـ'; } catch { return ''; } }
+    function cleanTime(t) { return (t || '').split(' ')[0].slice(0, 5); }
+    async function fetchPrayerTimesByCityOrCoords(lat, lon) {
+      try {
+        const url = (lat != null && lon != null) ? `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=5` : `https://api.aladhan.com/v1/timingsByCity?city=Mansoura&country=Egypt&method=5`;
+        const j = await (await fetch(url)).json();
+        if (j?.data?.timings) {
+          state.prayerTimes = { Fajr: cleanTime(j.data.timings.Fajr), Dhuhr: cleanTime(j.data.timings.Dhuhr), Asr: cleanTime(j.data.timings.Asr), Maghrib: cleanTime(j.data.timings.Maghrib), Isha: cleanTime(j.data.timings.Isha) };
+          const h = j.data.date?.hijri; if (h) state.hijriDate = `${h.day} ${h.month?.ar || ''} ${h.year} هـ`;
+          saveState(); renderTodayPrayerBox();
+        }
+      } catch {}
+    }
+    function fetchPrayerTimesByGPS() {
+      if (!navigator.geolocation) return fetchPrayerTimesByCityOrCoords();
+      navigator.geolocation.getCurrentPosition(pos => fetchPrayerTimesByCityOrCoords(pos.coords.latitude, pos.coords.longitude), () => fetchPrayerTimesByCityOrCoords());
+    }
+    function renderTodayPrayerBox() {
+      document.getElementById('today-date-label').textContent = getArabicFullDate(getTodayDateStr());
+      document.getElementById('hijri-date-text').textContent = state.hijriDate || getFallbackHijri();
+      const grid = document.getElementById('prayer-times-grid');
+      if (!state.prayerTimes) { grid.innerHTML = `<div class="col-span-5 text-[11px] text-slate-500">جاري تحميل المواقيت...</div>`; return; }
+      const now = new Date(), nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const entries = FARD_PRAYERS.map(p => { const [h, m] = cleanTime(state.prayerTimes[p.apiKey]).split(':').map(Number); return { ...p, timeStr: cleanTime(state.prayerTimes[p.apiKey]), sec: (h || 0) * 3600 + (m || 0) * 60 }; });
+      let prevIdx = -1; entries.forEach((e, i) => { if (nowSec >= e.sec) prevIdx = i; });
+      const next = prevIdx === -1 ? { ...entries[0], sec: entries[0].sec + 86400 } : (prevIdx < entries.length - 1 ? entries[prevIdx + 1] : { ...entries[0], sec: entries[0].sec + 86400 });
+      const rem = Math.max(0, next.sec - nowSec);
+      document.getElementById('prayer-status-label').textContent = `متبقي على ${next.name}`;
+      document.getElementById('prayer-status-value').textContent = `${String(Math.floor(rem / 3600)).padStart(2, '0')}:${String(Math.floor((rem % 3600) / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
+      grid.innerHTML = entries.map(e => `<div class="rounded-xl p-1.5 border bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/50"><div class="text-[10px] font-bold">${e.name}</div><div class="text-[11px] font-extrabold mt-0.5">${e.timeStr}</div></div>`).join('');
+    }
+
+    // ==================== CORE HELPERS ====================
     function applyTheme() {
       const t = state.settings.theme || 'dark';
-      const isDark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.classList.toggle('dark', t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches));
       ['dark', 'light', 'system'].forEach(mode => {
-        const btn = document.getElementById(`theme-btn-${mode}`);
-        if (!btn) return;
-        btn.className = mode === t
-          ? 'tap-scale py-2 rounded-xl border bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300'
-          : 'tap-scale py-2 rounded-xl border bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500';
+        const b = document.getElementById(`theme-btn-${mode}`);
+        if (b) b.className = mode === t ? 'tap-scale py-2 rounded-xl border bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300' : 'tap-scale py-2 rounded-xl border bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500';
       });
     }
-    function setTheme(t) { state.settings.theme = t; saveState(); applyTheme(); showToast('تم تحديث المظهر ✓'); }
-    function copyAIPrompt() {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(AI_QADA_PROMPT).then(() => showToast('تم نسخ البرومبت ✓'));
-      else { const ta = document.createElement('textarea'); ta.value = AI_QADA_PROMPT; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('تم نسخ البرومبت ✓'); }
-    }
+    function setTheme(t) { state.settings.theme = t; saveState(); applyTheme(); }
     function getTodayDateStr() { return formatDateKey(new Date()); }
     function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
     function parseDateKey(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
@@ -651,12 +1050,12 @@
     function getDayNawafilTotal(ds) { const l = state.nawafilLogs[ds] || {}; return NAWAFIL_ITEMS.reduce((s, i) => s + (Number(l[i.key]) || 0), 0); }
     function getAllTimeNawafilTotals() { const byItem = {}; let grandTotal = 0; NAWAFIL_ITEMS.forEach(i => byItem[i.key] = 0); Object.values(state.nawafilLogs).forEach(l => NAWAFIL_ITEMS.forEach(i => { const v = Number(l[i.key]) || 0; byItem[i.key] += v; grandTotal += v; })); return { byItem, grandTotal }; }
     function getQadaTotals() { let initialTotal = 0, doneTotal = 0; FARD_PRAYERS.forEach(p => { initialTotal += Number(state.qadaInitial[p.key] || 0); doneTotal += Number(state.qadaDone[p.key] || 0); }); const remainingTotal = Math.max(0, initialTotal - doneTotal); return { initialTotal, doneTotal, remainingTotal, daysRemaining: Math.ceil(remainingTotal / 5) }; }
-    function updateHeader() { document.getElementById('header-greeting').textContent = `أهلاً ${state.userName ? 'يا ' + state.userName : 'بك'} • كل ركعة بتقرّبك`; document.getElementById('header-qada-days').textContent = getQadaTotals().daysRemaining.toLocaleString('en-US'); }
+    function updateHeader() { document.getElementById('header-greeting').textContent = `أهلاً ${state.userName ? 'يا ' + state.userName : 'بك'} • كل ركعة وآية بتقرّبك`; document.getElementById('header-qada-days').textContent = getQadaTotals().daysRemaining.toLocaleString('en-US'); }
 
     function syncBottomNav() {
       const showToday = !!state.settings.showDailyFard;
       document.getElementById('nav-btn-today').classList.toggle('hidden', !showToday);
-      document.getElementById('bottom-nav-grid').className = `grid ${showToday ? 'grid-cols-5' : 'grid-cols-4'} gap-1`;
+      document.getElementById('bottom-nav-grid').className = `grid ${showToday ? 'grid-cols-6' : 'grid-cols-5'} gap-1`;
     }
     function switchTab(tabName) {
       if (tabName === 'today' && !state.settings.showDailyFard) tabName = 'qada';
@@ -668,6 +1067,7 @@
         btn.classList.toggle('bg-emerald-500/10', active); btn.classList.toggle('text-slate-500', !active);
       });
       if (tabName === 'today') { renderTodayFard(); renderTodayPrayerBox(); }
+      if (tabName === 'quran') setQuranMode(quranMode);
       if (tabName === 'nawafil') renderNawafil();
       if (tabName === 'qada') renderQada();
       if (tabName === 'stats') renderStats();
@@ -679,9 +1079,8 @@
     function closeAboutModal() { document.getElementById('about-modal').classList.add('hidden'); }
     function openConfirmModal(title, desc, onConfirm) { document.getElementById('modal-title').textContent = title; document.getElementById('modal-desc').textContent = desc; document.getElementById('modal-confirm-btn').onclick = () => { closeConfirmModal(); onConfirm(); }; document.getElementById('confirm-modal').classList.remove('hidden'); }
     function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
-
     function openOnboardingModal() { document.getElementById('onb-name').value = state.userName || ''; setOnbMode('calc'); updateOnbPreview(); document.getElementById('onboarding-modal').classList.remove('hidden'); }
-    function setOnbMode(mode) { onbMode = mode; ['calc', 'manual', 'default'].forEach(m => { const active = m === mode; document.getElementById(`onb-mode-${m}`).className = active ? 'tap-scale py-2 rounded-xl border bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300' : 'tap-scale py-2 rounded-xl border bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500'; document.getElementById(`onb-${m}-box`).classList.toggle('hidden', !active); }); }
+    function setOnbMode(mode) { onbMode = mode; ['calc', 'manual', 'default'].forEach(m => { const a = m === mode; document.getElementById(`onb-mode-${m}`).className = a ? 'tap-scale py-2 rounded-xl border bg-emerald-500/20 border-emerald-500/50 text-emerald-700 dark:text-emerald-300' : 'tap-scale py-2 rounded-xl border bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-500'; document.getElementById(`onb-${m}-box`).classList.toggle('hidden', !a); }); }
     function updateOnbPreview() { const y = parseFloat(document.getElementById('onb-years').value) || 0, m = parseFloat(document.getElementById('onb-months').value) || 0, days = Math.round(y * 365 + m * 30); document.getElementById('onb-calc-preview').textContent = `الإجمالي: ${days.toLocaleString('en-US')} يوم (${(days * 5).toLocaleString('en-US')} فرض)`; }
     function completeOnboarding() {
       state.userName = document.getElementById('onb-name').value.trim() || 'صديقي';
@@ -690,20 +1089,20 @@
       else if (onbMode === 'manual') days = Math.max(0, parseInt(document.getElementById('onb-manual-days').value, 10) || 0);
       FARD_PRAYERS.forEach(p => { state.qadaInitial[p.key] = days; state.qadaDone[p.key] = 0; });
       state.onboardingDone = true; state.lastQadaUpdateDate = getTodayDateStr(); saveState();
-      document.getElementById('onboarding-modal').classList.add('hidden'); updateHeader(); switchTab(state.settings.showDailyFard ? 'today' : 'qada'); showToast(`أهلاً بك يا ${state.userName} ✨`);
+      document.getElementById('onboarding-modal').classList.add('hidden'); updateHeader(); switchTab('qada');
     }
 
     function openAdhkarModal() { renderAdhkar(); document.getElementById('adhkar-modal').classList.remove('hidden'); }
     function closeAdhkarModal() { document.getElementById('adhkar-modal').classList.add('hidden'); }
     function incAdhkar(key, target) { const cur = state.adhkarCounts[key] || 0; state.adhkarCounts[key] = cur >= target ? 0 : cur + 1; saveState(); renderAdhkar(); }
-    function renderAdhkar() { document.getElementById('adhkar-list').innerHTML = ADHKAR_ITEMS.map(item => { const cnt = state.adhkarCounts[item.key] || 0, done = cnt >= item.target; return `<button onclick="incAdhkar('${item.key}', ${item.target})" class="tap-scale w-full text-right rounded-2xl border p-3 flex items-center justify-between gap-2 ${done ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'}"><span class="text-xs font-semibold leading-relaxed">${item.text}</span><span class="flex-shrink-0 px-2.5 py-1 rounded-xl text-xs font-extrabold ${done ? 'bg-emerald-500 text-slate-950' : 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border border-slate-300 dark:border-slate-700'}">${cnt}/${item.target}</span></button>`; }).join(''); }
+    function renderAdhkar() { document.getElementById('adhkar-list').innerHTML = ADHKAR_ITEMS.map(item => { const cnt = state.adhkarCounts[item.key] || 0, done = cnt >= item.target; return `<button onclick="incAdhkar('${item.key}', ${item.target})" class="tap-scale w-full text-right rounded-2xl border p-3 flex items-center justify-between gap-2 ${done ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700'}"><span class="text-xs font-semibold">${item.text}</span><span class="px-2.5 py-1 rounded-xl text-xs font-extrabold ${done ? 'bg-emerald-500 text-slate-950' : 'bg-white dark:bg-slate-900 text-emerald-600 border'}">${cnt}/${item.target}</span></button>`; }).join(''); }
 
     function toggleDailyFard(key) { const log = getDayFardLog(getTodayDateStr()); log[key] = !log[key]; saveState(); renderTodayFard(); }
     function renderTodayFard() {
       const log = getDayFardLog(getTodayDateStr()), done = FARD_PRAYERS.filter(p => log[p.key]).length;
       document.getElementById('today-fard-progress').textContent = `${done}/5`;
       document.getElementById('today-fard-bar').style.width = `${(done / 5) * 100}%`;
-      document.getElementById('today-fard-list').innerHTML = FARD_PRAYERS.map(p => { const checked = !!log[p.key]; return `<button onclick="toggleDailyFard('${p.key}')" class="tap-scale w-full rounded-2xl border p-3.5 flex items-center justify-between ${checked ? 'bg-sky-500/15 border-sky-500/40' : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/60'}"><div class="flex items-center gap-3"><span class="text-xl">${p.icon}</span><span class="text-sm font-extrabold">${p.name}</span></div><span class="w-6 h-6 rounded-full border-2 flex items-center justify-center font-bold text-xs ${checked ? 'bg-sky-500 border-sky-500 text-white' : 'border-slate-400 text-transparent'}">✓</span></button>`; }).join('');
+      document.getElementById('today-fard-list').innerHTML = FARD_PRAYERS.map(p => { const c = !!log[p.key]; return `<button onclick="toggleDailyFard('${p.key}')" class="tap-scale w-full rounded-2xl border p-3.5 flex items-center justify-between ${c ? 'bg-sky-500/15 border-sky-500/40' : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/60'}"><div class="flex items-center gap-3"><span class="text-xl">${p.icon}</span><span class="text-sm font-extrabold">${p.name}</span></div><span class="w-6 h-6 rounded-full border-2 flex items-center justify-center font-bold text-xs ${c ? 'bg-sky-500 border-sky-500 text-white' : 'border-slate-400 text-transparent'}">✓</span></button>`; }).join('');
     }
 
     function changeDate(d) { const dt = parseDateKey(selectedDateStr); dt.setDate(dt.getDate() + d); selectedDateStr = formatDateKey(dt); renderNawafil(); }
@@ -721,59 +1120,36 @@
       qd.className = `h-2 w-2 rounded-full ${state.settings.showTaraweeh ? 'bg-emerald-500' : 'bg-slate-400'}`;
       document.getElementById('nawafil-list').innerHTML = NAWAFIL_ITEMS.filter(i => !i.isTaraweeh || state.settings.showTaraweeh).map(i => {
         const cnt = Number(log[i.key] || 0);
-        return `<div class="rounded-2xl border p-3 ${cnt > 0 ? 'bg-emerald-50/50 dark:bg-slate-800/80 border-emerald-500/35' : 'bg-slate-50 dark:bg-slate-800/45 border-slate-200 dark:border-slate-700/60'}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><div class="w-9 h-9 rounded-xl flex items-center justify-center text-base bg-white dark:bg-slate-900/75 flex-shrink-0">${i.icon}</div><div class="min-w-0"><div class="text-sm font-bold truncate">${i.name}</div><div class="text-[10px] text-slate-500 leading-snug">${i.subtitle}</div></div></div><div class="flex items-baseline gap-1 bg-white dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700/60 rounded-xl px-2.5 py-1 flex-shrink-0"><span class="text-lg font-extrabold ${cnt > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">${cnt}</span><span class="text-[10px] text-slate-500">ركعة</span></div></div><div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700/40 flex items-center justify-between gap-2"><div class="flex items-center gap-1.5"><button onclick="adjustNawafil('${i.key}', -1)" class="tap-scale w-9 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-base font-bold">−</button><button onclick="adjustNawafil('${i.key}', 1)" class="tap-scale px-2.5 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">+1</button></div><div class="flex items-center gap-1.5">${i.chips.map(s => `<button onclick="adjustNawafil('${i.key}', ${s})" class="tap-scale px-2.5 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+${s}</button>`).join('')}</div></div></div>`;
+        return `<div class="rounded-2xl border p-3 ${cnt > 0 ? 'bg-emerald-50/50 dark:bg-slate-800/80 border-emerald-500/35' : 'bg-slate-50 dark:bg-slate-800/45 border-slate-200 dark:border-slate-700/60'}"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl flex items-center justify-center text-base bg-white dark:bg-slate-900/75">${i.icon}</div><div><div class="text-sm font-bold">${i.name}</div><div class="text-[10px] text-slate-500">${i.subtitle}</div></div></div><div class="text-lg font-extrabold ${cnt > 0 ? 'text-emerald-600' : 'text-slate-400'}">${cnt}</div></div><div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700/40 flex items-center justify-between"><div class="flex gap-1.5"><button onclick="adjustNawafil('${i.key}', -1)" class="tap-scale w-9 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">−</button><button onclick="adjustNawafil('${i.key}', 1)" class="tap-scale px-2.5 h-8 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">+1</button></div><div class="flex gap-1.5">${i.chips.map(s => `<button onclick="adjustNawafil('${i.key}', ${s})" class="tap-scale px-2.5 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+${s}</button>`).join('')}</div></div></div>`;
       }).join('');
       updateHeader();
     }
 
-    // ==================== STAGED QADA CONFIRMATION ====================
+    // ==================== STAGED QADA ====================
     function stageQadaDelta(key, delta) {
-      const initVal = Number(state.qadaInitial[key] || 0);
-      const curDone = Number(state.qadaDone[key] || 0);
-      const curPending = Number(pendingQadaDelta[key] || 0);
-      const clamped = Math.max(-curDone, Math.min(initVal - curDone, curPending + delta));
-      if (clamped === 0) delete pendingQadaDelta[key];
-      else pendingQadaDelta[key] = clamped;
+      const initVal = Number(state.qadaInitial[key] || 0), curDone = Number(state.qadaDone[key] || 0), curP = Number(pendingQadaDelta[key] || 0);
+      const clamped = Math.max(-curDone, Math.min(initVal - curDone, curP + delta));
+      if (clamped === 0) delete pendingQadaDelta[key]; else pendingQadaDelta[key] = clamped;
       renderQada();
     }
-
-    function stageFullQadaDay(dir = 1) {
-      FARD_PRAYERS.forEach(p => stageQadaDelta(p.key, dir));
-    }
-
-    function cancelPendingQada() {
-      pendingQadaDelta = {};
-      renderQada();
-      showToast('تم إلغاء التعديل');
-    }
-
+    function stageFullQadaDay(dir = 1) { FARD_PRAYERS.forEach(p => stageQadaDelta(p.key, dir)); }
+    function cancelPendingQada() { pendingQadaDelta = {}; renderQada(); showToast('تم إلغاء التعديل'); }
     function confirmPendingQada() {
       const entries = Object.entries(pendingQadaDelta).filter(([, d]) => d !== 0);
       if (!entries.length) return;
-      const today = getTodayDateStr(), qLog = getDayQadaLog(today);
-      let positiveAdded = 0;
-
+      const today = getTodayDateStr(), qLog = getDayQadaLog(today); let positiveAdded = 0;
       entries.forEach(([key, delta]) => {
-        const initVal = Number(state.qadaInitial[key] || 0);
-        const curDone = Number(state.qadaDone[key] || 0);
-        const nextDone = Math.max(0, Math.min(initVal, curDone + delta));
-        const applied = nextDone - curDone;
-        state.qadaDone[key] = nextDone;
-        qLog[key] = Math.max(0, (Number(qLog[key]) || 0) + applied);
+        const initVal = Number(state.qadaInitial[key] || 0), curDone = Number(state.qadaDone[key] || 0);
+        const nextDone = Math.max(0, Math.min(initVal, curDone + delta)), applied = nextDone - curDone;
+        state.qadaDone[key] = nextDone; qLog[key] = Math.max(0, (Number(qLog[key]) || 0) + applied);
         if (applied > 0) positiveAdded += applied;
       });
-
       if (positiveAdded > 0) state.lastQadaUpdateDate = today;
-      pendingQadaDelta = {};
-      saveState();
-      renderQada();
-      if (!document.getElementById('tab-stats').classList.contains('hidden')) renderStats();
+      pendingQadaDelta = {}; saveState(); renderQada();
       showToast('تم تأكيد وحفظ القضاء ✓');
       if (positiveAdded > 0) onQadaLogged(positiveAdded);
     }
-
     function updatePace(v) { state.settings.qadaPace = Number(v); saveState(); renderQada(); }
-
     function renderQada() {
       const { initialTotal, doneTotal, remainingTotal, daysRemaining } = getQadaTotals();
       const pct = initialTotal > 0 ? (doneTotal / initialTotal) * 100 : 0;
@@ -782,171 +1158,92 @@
       document.getElementById('qada-total-done').textContent = doneTotal.toLocaleString('en-US');
       document.getElementById('qada-overall-percent').textContent = `${pct.toFixed(1)}%`;
       document.getElementById('qada-overall-bar').style.width = `${Math.min(100, pct)}%`;
-
       const pace = Number(state.settings.qadaPace || 1);
       document.getElementById('qada-pace-select').value = String(pace);
-      if (daysRemaining === 0) {
-        document.getElementById('qada-eta-duration').textContent = 'مكتمل!';
-        document.getElementById('qada-eta-date').textContent = 'الحمد لله';
-      } else {
-        const cal = Math.ceil(daysRemaining / pace);
-        document.getElementById('qada-eta-duration').textContent = cal >= 365 ? `~${(cal / 365).toFixed(1)} سنة` : `${cal} يوم`;
-        const eta = new Date(); eta.setDate(eta.getDate() + cal);
-        document.getElementById('qada-eta-date').textContent = eta.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
-      }
-
-      const pendingEntries = FARD_PRAYERS.filter(p => (pendingQadaDelta[p.key] || 0) !== 0);
+      if (daysRemaining === 0) { document.getElementById('qada-eta-duration').textContent = 'مكتمل!'; document.getElementById('qada-eta-date').textContent = 'الحمد لله'; }
+      else { const cal = Math.ceil(daysRemaining / pace); document.getElementById('qada-eta-duration').textContent = cal >= 365 ? `~${(cal / 365).toFixed(1)} سنة` : `${cal} يوم`; const eta = new Date(); eta.setDate(eta.getDate() + cal); document.getElementById('qada-eta-date').textContent = eta.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }); }
+      const pEnt = FARD_PRAYERS.filter(p => (pendingQadaDelta[p.key] || 0) !== 0);
       const bar = document.getElementById('qada-pending-bar');
-      const sumEl = document.getElementById('qada-pending-summary');
-      if (pendingEntries.length) {
-        sumEl.textContent = pendingEntries.map(p => {
-          const d = pendingQadaDelta[p.key];
-          return `${p.name} (${d > 0 ? '+' + d : d})`;
-        }).join(' • ');
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
-
+      if (pEnt.length) { document.getElementById('qada-pending-summary').textContent = pEnt.map(p => `${p.name} (${pendingQadaDelta[p.key] > 0 ? '+' : ''}${pendingQadaDelta[p.key]})`).join(' • '); bar.classList.remove('hidden'); }
+      else bar.classList.add('hidden');
       document.getElementById('qada-cards-list').innerHTML = FARD_PRAYERS.map(p => {
-        const init = Number(state.qadaInitial[p.key] || 0);
-        const done = Number(state.qadaDone[p.key] || 0);
-        const pend = Number(pendingQadaDelta[p.key] || 0);
-        const previewDone = Math.max(0, Math.min(init, done + pend));
-        const rem = Math.max(0, init - previewDone);
-        const hasPend = pend !== 0;
-
-        return `
-          <div class="rounded-2xl border p-3.5 space-y-2 transition-colors ${hasPend ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-400/60' : 'bg-slate-50 dark:bg-slate-800/55 border-slate-200 dark:border-slate-700/60'}">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">${p.icon}</span>
-                <div>
-                  <div class="text-sm font-bold flex items-center gap-1.5">
-                    <span>${p.name}</span>
-                    ${hasPend ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950">${pend > 0 ? '+' + pend : pend} معلق</span>` : ''}
-                  </div>
-                  <div class="text-[11px] text-slate-500">منجز: <span class="text-emerald-600 dark:text-emerald-400 font-bold">${previewDone}</span> / ${init}</div>
-                </div>
-              </div>
-              <div class="text-left">
-                <div class="text-base font-extrabold text-amber-600 dark:text-amber-400">${rem}</div>
-                <div class="text-[10px] text-slate-500">متبقي</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="stageQadaDelta('${p.key}', -1)" class="tap-scale py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">-1</button>
-              <button onclick="stageQadaDelta('${p.key}', 1)" class="tap-scale py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+1</button>
-              <button onclick="stageQadaDelta('${p.key}', 5)" class="tap-scale py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold">+5</button>
-            </div>
-          </div>
-        `;
+        const init = Number(state.qadaInitial[p.key] || 0), done = Number(state.qadaDone[p.key] || 0), pend = Number(pendingQadaDelta[p.key] || 0);
+        const prev = Math.max(0, Math.min(init, done + pend)), rem = Math.max(0, init - prev);
+        return `<div class="rounded-2xl border p-3.5 space-y-2 ${pend ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-400/60' : 'bg-slate-50 dark:bg-slate-800/55 border-slate-200 dark:border-slate-700/60'}"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">${p.icon}</span><div><div class="text-sm font-bold flex items-center gap-1.5"><span>${p.name}</span>${pend ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950">${pend > 0 ? '+' : ''}${pend}</span>` : ''}</div><div class="text-[11px] text-slate-500">منجز: <span class="text-emerald-600 font-bold">${prev}</span> / ${init}</div></div></div><div class="text-left"><div class="text-base font-extrabold text-amber-600">${rem}</div><div class="text-[10px] text-slate-500">متبقي</div></div></div><div class="grid grid-cols-3 gap-2"><button onclick="stageQadaDelta('${p.key}', -1)" class="tap-scale py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">-1</button><button onclick="stageQadaDelta('${p.key}', 1)" class="tap-scale py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+1</button><button onclick="stageQadaDelta('${p.key}', 5)" class="tap-scale py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold">+5</button></div></div>`;
       }).join('');
       updateHeader();
     }
 
+    // ==================== STATS & SETTINGS ====================
     function onStatsDateInput(v) { if (v) { statsFilterDateStr = v; renderStats(); } }
     function shiftStatsDate(d) { const dt = parseDateKey(statsFilterDateStr); dt.setDate(dt.getDate() + d); statsFilterDateStr = formatDateKey(dt); renderStats(); }
     function setStatsFilterQuick(w) { const dt = parseDateKey(getTodayDateStr()); if (w === 'yesterday') dt.setDate(dt.getDate() - 1); statsFilterDateStr = formatDateKey(dt); renderStats(); }
     function selectStatsDate(ds) { statsFilterDateStr = ds; renderStats(); }
     function renderStats() {
       const todayStr = getTodayDateStr(), yd = parseDateKey(todayStr); yd.setDate(yd.getDate() - 1);
-      document.getElementById('stats-date-picker').value = statsFilterDateStr; document.getElementById('stats-selected-date-label').textContent = `${getArabicDateLabel(statsFilterDateStr)} • ${getArabicFullDate(statsFilterDateStr)}`;
+      document.getElementById('stats-date-picker').value = statsFilterDateStr;
+      document.getElementById('stats-selected-date-label').textContent = `${getArabicDateLabel(statsFilterDateStr)} • ${getArabicFullDate(statsFilterDateStr)}`;
       const act = 'tap-scale px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-500/20 border-emerald-500/40 text-emerald-700 dark:text-emerald-300', inact = 'tap-scale px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500';
-      document.getElementById('stats-btn-today').className = statsFilterDateStr === todayStr ? act : inact; document.getElementById('stats-btn-yesterday').className = statsFilterDateStr === formatDateKey(yd) ? act : inact;
+      document.getElementById('stats-btn-today').className = statsFilterDateStr === todayStr ? act : inact;
+      document.getElementById('stats-btn-yesterday').className = statsFilterDateStr === formatDateKey(yd) ? act : inact;
       const qt = getDayQadaTotal(statsFilterDateStr), nt = getDayNawafilTotal(statsFilterDateStr);
       document.getElementById('stats-daily-summary-content').innerHTML = (qt === 0 && nt === 0) ? `<div class="bg-white dark:bg-slate-900/55 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5 text-center text-xs text-slate-500">لا توجد صلوات مسجلة في هذا اليوم</div>` : `<div class="grid grid-cols-2 gap-2.5"><div class="bg-white dark:bg-slate-900/70 border border-amber-500/25 rounded-xl p-3 text-center"><div class="text-[11px] text-amber-600">قضيت</div><div class="text-2xl font-extrabold text-amber-600">${qt}</div></div><div class="bg-white dark:bg-slate-900/70 border border-emerald-500/25 rounded-xl p-3 text-center"><div class="text-[11px] text-emerald-600">صليت</div><div class="text-2xl font-extrabold text-emerald-600">${nt}</div></div></div>`;
       const today = parseDateKey(todayStr), days = []; for (let i = 6; i >= 0; i--) { const d = new Date(today); d.setDate(today.getDate() - i); const k = formatDateKey(d); days.push({ k, dn: d.getDate(), sn: d.toLocaleDateString('ar-EG', { weekday: 'short' }).slice(0, 3), sum: getDayQadaTotal(k) + getDayNawafilTotal(k) }); }
       const maxS = Math.max(1, ...days.map(x => x.sum));
       document.getElementById('stats-last7-list').innerHTML = days.map(x => `<button onclick="selectStatsDate('${x.k}')" class="tap-scale flex flex-col items-center gap-1 p-1.5 rounded-xl border ${x.k === statsFilterDateStr ? 'bg-emerald-500/15 border-emerald-500/50' : 'bg-white dark:bg-slate-900/50 border-slate-200 dark:border-slate-700/50'}"><div class="h-10 w-full flex items-end justify-center"><div class="w-2.5 rounded-t-md ${x.sum > 0 ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}" style="height:${x.sum > 0 ? Math.max(20, Math.round((x.sum / maxS) * 100)) : 8}%"></div></div><div class="text-[9px] text-slate-500">${x.sn}</div><div class="text-[11px] font-bold">${x.dn}</div></button>`).join('');
       const { byItem, grandTotal } = getAllTimeNawafilTotals(), { initialTotal, doneTotal } = getQadaTotals();
-      document.getElementById('stat-nawafil-alltime').textContent = grandTotal.toLocaleString('en-US'); document.getElementById('stat-qada-pct').textContent = `${(initialTotal > 0 ? (doneTotal / initialTotal) * 100 : 0).toFixed(1)}%`; document.getElementById('stat-qada-done-sub').textContent = `(${doneTotal} فرض)`;
+      document.getElementById('stat-nawafil-alltime').textContent = grandTotal.toLocaleString('en-US');
+      document.getElementById('stat-qada-pct').textContent = `${(initialTotal > 0 ? (doneTotal / initialTotal) * 100 : 0).toFixed(1)}%`;
+      document.getElementById('stat-qada-done-sub').textContent = `(${doneTotal} فرض)`;
       const mv = Math.max(1, ...Object.values(byItem));
       document.getElementById('stats-nawafil-breakdown').innerHTML = NAWAFIL_ITEMS.filter(i => !i.isTaraweeh || state.settings.showTaraweeh || byItem[i.key] > 0).map(i => { const v = byItem[i.key] || 0; return `<div class="space-y-1"><div class="flex justify-between text-xs"><span>${i.icon} ${i.name}</span><span class="font-bold text-emerald-600">${v} ركعة</span></div><div class="w-full h-2 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${v > 0 ? Math.max(4, Math.round((v / mv) * 100)) : 0}%"></div></div></div>`; }).join('');
     }
 
     function markQadaDirty() {
       qadaDirty = true;
-      const btn = document.getElementById('save-qada-btn');
-      const badge = document.getElementById('qada-dirty-badge');
-      if (btn) {
-        btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-400 text-slate-950 font-extrabold text-xs shadow transition-colors';
-        btn.textContent = 'تأكيد وحفظ التعديلات ✓';
-      }
+      const btn = document.getElementById('save-qada-btn'), badge = document.getElementById('qada-dirty-badge');
+      if (btn) { btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-400 text-slate-950 font-extrabold text-xs shadow transition-colors'; btn.textContent = 'تأكيد وحفظ التعديلات ✓'; }
       if (badge) badge.classList.remove('hidden');
     }
-
     function clearQadaDirty() {
       qadaDirty = false;
-      const btn = document.getElementById('save-qada-btn');
-      const badge = document.getElementById('qada-dirty-badge');
-      if (btn) {
-        btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition-colors';
-        btn.textContent = 'حفظ التعديلات';
-      }
+      const btn = document.getElementById('save-qada-btn'), badge = document.getElementById('qada-dirty-badge');
+      if (btn) { btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition-colors'; btn.textContent = 'حفظ التعديلات'; }
       if (badge) badge.classList.add('hidden');
     }
-
     function saveUserNameFromSettings() { state.userName = document.getElementById('settings-name-input').value.trim(); saveState(); updateHeader(); showToast('تم حفظ الاسم ✓'); }
-    function toggleDailyFardSetting() { state.settings.showDailyFard = !state.settings.showDailyFard; saveState(); syncBottomNav(); renderSettings(); showToast(state.settings.showDailyFard ? 'تم إضافة صفحة فروض اليوم' : 'تم إخفاء صفحة فروض اليوم'); }
-    function toggleTaraweehSetting() { state.settings.showTaraweeh = !state.settings.showTaraweeh; saveState(); renderSettings(); renderNawafil(); showToast(state.settings.showTaraweeh ? 'تم إظهار التراويح' : 'تم إخفاء التراويح'); }
-
+    function toggleDailyFardSetting() { state.settings.showDailyFard = !state.settings.showDailyFard; saveState(); syncBottomNav(); renderSettings(); }
+    function toggleTaraweehSetting() { state.settings.showTaraweeh = !state.settings.showTaraweeh; saveState(); renderSettings(); renderNawafil(); }
     function renderSettings() {
       applyTheme(); document.getElementById('settings-name-input').value = state.userName || '';
       const fSw = document.getElementById('settings-fard-switch'), fKn = document.getElementById('settings-fard-knob');
       fSw.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${state.settings.showDailyFard ? 'bg-sky-500' : 'bg-slate-400 dark:bg-slate-700'}`; fKn.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.settings.showDailyFard ? '-translate-x-5' : 'translate-x-0'}`;
       const tSw = document.getElementById('settings-taraweeh-switch'), tKn = document.getElementById('settings-taraweeh-knob');
       tSw.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${state.settings.showTaraweeh ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-700'}`; tKn.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.settings.showTaraweeh ? '-translate-x-5' : 'translate-x-0'}`;
-      if (state.prayerTimes) { const t = state.prayerTimes; document.getElementById('prayer-times-preview').textContent = `الفجر ${t.Fajr} • الظهر ${t.Dhuhr} • العصر ${t.Asr} • المغرب ${t.Maghrib} • العشاء ${t.Isha}`; }
       document.getElementById('settings-qada-inputs').innerHTML = FARD_PRAYERS.map(p => `<div class="grid grid-cols-3 items-center gap-2"><label class="text-xs font-bold">${p.icon} ${p.name}</label><input id="input-init-${p.key}" type="number" min="0" oninput="markQadaDirty()" value="${Number(state.qadaInitial[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-center" /><input id="input-done-${p.key}" type="number" min="0" oninput="markQadaDirty()" value="${Number(state.qadaDone[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-600 font-bold text-center" /></div>`).join('');
       clearQadaDirty();
     }
-
     function saveManualQada() {
       FARD_PRAYERS.forEach(p => {
         const init = Math.max(0, parseInt(document.getElementById(`input-init-${p.key}`).value, 10) || 0);
         const done = Math.max(0, Math.min(init, parseInt(document.getElementById(`input-done-${p.key}`).value, 10) || 0));
-        state.qadaInitial[p.key] = init;
-        state.qadaDone[p.key] = done;
+        state.qadaInitial[p.key] = init; state.qadaDone[p.key] = done;
       });
-      pendingQadaDelta = {};
-      state.lastQadaUpdateDate = getTodayDateStr();
-      saveState();
-      updateHeader();
-      renderQada();
-      renderStats();
-      clearQadaDirty();
-      showToast('تم تأكيد وحفظ تعديلات القضاء ✓');
+      pendingQadaDelta = {}; state.lastQadaUpdateDate = getTodayDateStr(); saveState(); updateHeader(); renderQada(); clearQadaDirty(); showToast('تم تأكيد وحفظ تعديلات القضاء ✓');
     }
 
-    function requestNotifPermission() { if (!('Notification' in window)) return showToast('المتصفح لا يدعم الإشعارات'); Notification.requestPermission().then(p => showToast(p === 'granted' ? 'تم تفعيل الإشعارات ✓' : 'تم رفض الإذن')); }
     function dismissReminderBanner() { document.getElementById('reminder-banner').classList.add('hidden'); }
-    function showReminderBanner(msg) { document.getElementById('reminder-banner-text').textContent = msg; document.getElementById('reminder-banner').classList.remove('hidden'); if ('Notification' in window && Notification.permission === 'granted') new Notification('رفيق القضاء والنوافل', { body: msg }); }
-    function checkQadaInactivity() { if (!state.lastQadaUpdateDate) return; const diff = Math.floor((parseDateKey(getTodayDateStr()) - parseDateKey(state.lastQadaUpdateDate)) / 86400000); if (diff >= 3) showReminderBanner(`يا ${state.userName || 'صديقي'}، مرّ ${diff} أيام من غير ما تحدث القضاء.`); }
-    function checkPrePrayerReminder() {
-      if (!state.prayerTimes) return;
-      const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
-      [{ k: 'Dhuhr', prev: 'الفجر' }, { k: 'Asr', prev: 'الظهر' }, { k: 'Maghrib', prev: 'العصر' }, { k: 'Isha', prev: 'المغرب' }].forEach(it => {
-        const s = state.prayerTimes[it.k]; if (!s) return;
-        const [h, m] = s.split(':').map(Number), tm = h * 60 + m - 15, nk = `${getTodayDateStr()}-${it.k}`;
-        if (Math.abs(nm - tm) <= 1 && lastNotifKey !== nk) { lastNotifKey = nk; showReminderBanner(`يا ${state.userName || 'صديقي'}، باقي ربع ساعة على الصلاة التالية — هل صليت ${it.prev}؟`); }
-      });
-    }
-
-    function openResetTodayModal() { openConfirmModal('تصفير نوافل اليوم', 'سيتم تصفير عدّادات النوافل لليوم المعروض فقط.', () => { state.nawafilLogs[selectedDateStr] = {}; saveState(); renderNawafil(); showToast('تم تصفير نوافل اليوم'); }); }
+    function openResetTodayModal() { openConfirmModal('تصفير نوافل اليوم', 'سيتم تصفير عدّادات النوافل لليوم المعروض فقط.', () => { state.nawafilLogs[selectedDateStr] = {}; saveState(); renderNawafil(); }); }
     function openResetAllModal() { openConfirmModal('إعادة ضبط البيانات', 'سيتم مسح جميع البيانات وإعادة الترحيب.', () => { pendingQadaDelta = {}; state = getDefaultState(); saveState(); applyTheme(); syncBottomNav(); openOnboardingModal(); }); }
     function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `rafeeq-backup-${getTodayDateStr()}.json`; a.click(); }
-    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); pendingQadaDelta = {}; state = { ...getDefaultState(), ...p }; saveState(); applyTheme(); syncBottomNav(); updateHeader(); switchTab(state.settings.showDailyFard ? 'today' : 'qada'); showToast('تم الاستيراد ✓'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
+    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); pendingQadaDelta = {}; state = { ...getDefaultState(), ...p }; saveState(); applyTheme(); syncBottomNav(); updateHeader(); switchTab('qada'); showToast('تم الاستيراد ✓'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(); syncBottomNav(); updateHeader();
       if (!state.prayerTimes) fetchPrayerTimesByCityOrCoords();
       if (!state.onboardingDone) { switchTab('qada'); openOnboardingModal(); }
-      else { switchTab(state.settings.showDailyFard ? 'today' : 'qada'); checkQadaInactivity(); }
-      setInterval(() => {
-        if (!document.getElementById('tab-today').classList.contains('hidden')) renderTodayPrayerBox();
-        checkPrePrayerReminder();
-      }, 1000);
+      else switchTab(state.settings.showDailyFard ? 'today' : 'qada');
+      setInterval(() => { if (!document.getElementById('tab-today').classList.contains('hidden')) renderTodayPrayerBox(); }, 1000);
     });
   </script>
 </body>
