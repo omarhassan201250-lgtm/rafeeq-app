@@ -68,12 +68,10 @@
       <button onclick="dismissReminderBanner()" class="text-slate-500 text-sm font-bold px-1">✕</button>
     </div>
 
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-24">
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
 
       <!-- ==================== TAB 1: صلوات اليوم ==================== -->
       <section id="tab-today" class="tab-view hidden space-y-4">
-
-        <!-- Hijri Date + Prayer Times + Smart Countdown Box -->
         <div class="bg-gradient-to-br from-sky-50 via-white to-emerald-50/50 dark:from-sky-950/70 dark:via-slate-900 dark:to-emerald-950/40 border border-sky-500/30 rounded-2xl p-4 space-y-3 shadow">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -91,7 +89,6 @@
           <div id="prayer-times-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
         </div>
 
-        <!-- Daily Fard Check Card -->
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold">صلوات اليوم</h2>
@@ -152,14 +149,16 @@
             <div class="w-full h-3 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden"><div id="qada-overall-bar" class="h-full bg-gradient-to-l from-emerald-400 to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div></div>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <button onclick="addFullQadaDay(1)" class="tap-scale col-span-2 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">+ يوم قضاء كامل (5 فروض)</button>
-            <button onclick="addFullQadaDay(-1)" class="tap-scale py-3 rounded-xl bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-xs">- يوم</button>
+            <button onclick="stageFullQadaDay(1)" class="tap-scale col-span-2 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">+ يوم قضاء كامل (5 فروض)</button>
+            <button onclick="stageFullQadaDay(-1)" class="tap-scale py-3 rounded-xl bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-xs">- يوم</button>
           </div>
         </div>
+
         <div class="grid grid-cols-2 gap-2">
           <a href="http://www.youtube.com/watch?v=KkGFDUCU06c" target="_blank" rel="noopener" class="tap-scale bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-3 flex flex-col gap-1"><span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">🎬 حكم الفوائت</span><span class="text-[10px] text-slate-500">الشيخ مصطفى العدوي</span></a>
           <a href="http://www.youtube.com/watch?v=bg7jOj3Ln4Y" target="_blank" rel="noopener" class="tap-scale bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 rounded-2xl p-3 flex flex-col gap-1"><span class="text-xs font-bold text-amber-600 dark:text-amber-400">🎬 طريقة سهلة للقضاء</span><span class="text-[10px] text-slate-500">الشيخ مصطفى العدوي</span></a>
         </div>
+
         <div class="bg-slate-50 dark:bg-slate-800/55 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-xs font-bold">حاسبة موعد الانتهاء</h3>
@@ -172,6 +171,19 @@
             <div class="bg-white dark:bg-slate-900/65 rounded-xl p-2.5 border border-slate-200 dark:border-slate-700/40"><div class="text-[10px] text-slate-500">التاريخ المتوقع</div><div id="qada-eta-date" class="text-xs font-bold text-amber-600 dark:text-amber-400 mt-0.5">—</div></div>
           </div>
         </div>
+
+        <!-- Pending Qada Confirmation Bar -->
+        <div id="qada-pending-bar" class="hidden sticky bottom-2 z-20 bg-emerald-950/95 text-white border border-emerald-400/60 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-2">
+          <div class="text-xs leading-snug min-w-0">
+            <div class="font-extrabold text-emerald-300">تعديل قضاء بانتظار التأكيد</div>
+            <div id="qada-pending-summary" class="text-[11px] text-emerald-100/90 truncate"></div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button onclick="cancelPendingQada()" class="tap-scale px-2.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-[11px] font-bold">إلغاء</button>
+            <button onclick="confirmPendingQada()" class="tap-scale px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 text-[11px] font-extrabold">تأكيد ✓</button>
+          </div>
+        </div>
+
         <div id="qada-cards-list" class="space-y-2.5"></div>
       </section>
 
@@ -252,9 +264,14 @@
         </div>
 
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700/60"><h3 class="text-sm font-bold">تعديل أرقام القضاء يدوياً</h3></div>
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-700/60 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">تعديل أرقام القضاء يدوياً</h3>
+            <span id="qada-dirty-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">تعديل غير محفوظ</span>
+          </div>
           <div class="p-4 space-y-3" id="settings-qada-inputs"></div>
-          <div class="px-4 pb-4"><button onclick="saveManualQada()" class="tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs">حفظ التعديلات</button></div>
+          <div class="px-4 pb-4">
+            <button id="save-qada-btn" onclick="saveManualQada()" class="tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition-colors">حفظ التعديلات</button>
+          </div>
         </div>
 
         <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-2.5">
@@ -442,6 +459,8 @@
     }
 
     let state = loadState(), selectedDateStr = getTodayDateStr(), statsFilterDateStr = getTodayDateStr(), toastTimer = null, onbMode = 'calc', lastNotifKey = null;
+    let pendingQadaDelta = {};
+    let qadaDirty = false;
 
     function loadState() {
       try {
@@ -463,9 +482,7 @@
         }
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          for (const reg of regs) {
-            await reg.update();
-          }
+          for (const reg of regs) await reg.update();
         }
         window.location.reload();
       } catch {
@@ -477,13 +494,9 @@
     function onQadaLogged(count = 1) {
       if (count <= 0) return;
       if (localStorage.getItem(BACKUP_KEYS.dismissedForever) === '1') return;
-
       const current = Number(localStorage.getItem(BACKUP_KEYS.loggedSincePrompt) || '0') + count;
       localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, String(current));
-
-      if (current >= QADA_BACKUP_STEP) {
-        openBackupReminder(current);
-      }
+      if (current >= QADA_BACKUP_STEP) openBackupReminder(current);
     }
 
     function openBackupReminder(currentCount) {
@@ -500,16 +513,10 @@
     function closeBackupReminder() {
       const modal = document.getElementById('backupReminderModal');
       const checkEl = document.getElementById('backupDontShowAgain');
-      if (checkEl && checkEl.checked) {
-        localStorage.setItem(BACKUP_KEYS.dismissedForever, '1');
-      }
+      if (checkEl && checkEl.checked) localStorage.setItem(BACKUP_KEYS.dismissedForever, '1');
       localStorage.setItem(BACKUP_KEYS.loggedSincePrompt, '0');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
     }
-
     function dismissBackupReminder() { closeBackupReminder(); }
     function exportFromReminder() { exportData(); closeBackupReminder(); }
 
@@ -719,44 +726,122 @@
       updateHeader();
     }
 
-    function adjustQada(k, delta) {
-      const initVal = Number(state.qadaInitial[k] || 0), cur = Number(state.qadaDone[k] || 0), next = Math.max(0, Math.min(initVal, cur + delta)), d = next - cur;
-      if (!d) return;
-      state.qadaDone[k] = next;
-      const t = getTodayDateStr(), ql = getDayQadaLog(t);
-      ql[k] = Math.max(0, (Number(ql[k]) || 0) + d);
-      if (d > 0) state.lastQadaUpdateDate = t;
-      saveState();
+    // ==================== STAGED QADA CONFIRMATION ====================
+    function stageQadaDelta(key, delta) {
+      const initVal = Number(state.qadaInitial[key] || 0);
+      const curDone = Number(state.qadaDone[key] || 0);
+      const curPending = Number(pendingQadaDelta[key] || 0);
+      const clamped = Math.max(-curDone, Math.min(initVal - curDone, curPending + delta));
+      if (clamped === 0) delete pendingQadaDelta[key];
+      else pendingQadaDelta[key] = clamped;
       renderQada();
-      if (d > 0) onQadaLogged(d);
     }
 
-    function addFullQadaDay(dir = 1) {
-      const t = getTodayDateStr(), ql = getDayQadaLog(t);
-      let changed = 0, addedTotal = 0;
-      FARD_PRAYERS.forEach(p => {
-        const init = Number(state.qadaInitial[p.key] || 0), cur = Number(state.qadaDone[p.key] || 0), next = Math.max(0, Math.min(init, cur + dir)), d = next - cur;
-        if (d) { state.qadaDone[p.key] = next; ql[p.key] = Math.max(0, (Number(ql[p.key]) || 0) + d); changed++; if (d > 0) addedTotal += d; }
+    function stageFullQadaDay(dir = 1) {
+      FARD_PRAYERS.forEach(p => stageQadaDelta(p.key, dir));
+    }
+
+    function cancelPendingQada() {
+      pendingQadaDelta = {};
+      renderQada();
+      showToast('تم إلغاء التعديل');
+    }
+
+    function confirmPendingQada() {
+      const entries = Object.entries(pendingQadaDelta).filter(([, d]) => d !== 0);
+      if (!entries.length) return;
+      const today = getTodayDateStr(), qLog = getDayQadaLog(today);
+      let positiveAdded = 0;
+
+      entries.forEach(([key, delta]) => {
+        const initVal = Number(state.qadaInitial[key] || 0);
+        const curDone = Number(state.qadaDone[key] || 0);
+        const nextDone = Math.max(0, Math.min(initVal, curDone + delta));
+        const applied = nextDone - curDone;
+        state.qadaDone[key] = nextDone;
+        qLog[key] = Math.max(0, (Number(qLog[key]) || 0) + applied);
+        if (applied > 0) positiveAdded += applied;
       });
-      if (changed) {
-        if (dir > 0) state.lastQadaUpdateDate = t;
-        saveState();
-        renderQada();
-        showToast(dir > 0 ? 'تم تسجيل يوم قضاء كامل ✨' : 'تم التراجع');
-        if (addedTotal > 0) onQadaLogged(addedTotal);
-      }
+
+      if (positiveAdded > 0) state.lastQadaUpdateDate = today;
+      pendingQadaDelta = {};
+      saveState();
+      renderQada();
+      if (!document.getElementById('tab-stats').classList.contains('hidden')) renderStats();
+      showToast('تم تأكيد وحفظ القضاء ✓');
+      if (positiveAdded > 0) onQadaLogged(positiveAdded);
     }
 
     function updatePace(v) { state.settings.qadaPace = Number(v); saveState(); renderQada(); }
+
     function renderQada() {
-      const { initialTotal, doneTotal, remainingTotal, daysRemaining } = getQadaTotals(), pct = initialTotal > 0 ? (doneTotal / initialTotal) * 100 : 0;
-      document.getElementById('qada-total-remaining').textContent = remainingTotal.toLocaleString('en-US'); document.getElementById('qada-days-remaining').textContent = daysRemaining.toLocaleString('en-US');
-      document.getElementById('qada-total-done').textContent = doneTotal.toLocaleString('en-US'); document.getElementById('qada-overall-percent').textContent = `${pct.toFixed(1)}%`;
+      const { initialTotal, doneTotal, remainingTotal, daysRemaining } = getQadaTotals();
+      const pct = initialTotal > 0 ? (doneTotal / initialTotal) * 100 : 0;
+      document.getElementById('qada-total-remaining').textContent = remainingTotal.toLocaleString('en-US');
+      document.getElementById('qada-days-remaining').textContent = daysRemaining.toLocaleString('en-US');
+      document.getElementById('qada-total-done').textContent = doneTotal.toLocaleString('en-US');
+      document.getElementById('qada-overall-percent').textContent = `${pct.toFixed(1)}%`;
       document.getElementById('qada-overall-bar').style.width = `${Math.min(100, pct)}%`;
-      const pace = Number(state.settings.qadaPace || 1); document.getElementById('qada-pace-select').value = String(pace);
-      if (daysRemaining === 0) { document.getElementById('qada-eta-duration').textContent = 'مكتمل!'; document.getElementById('qada-eta-date').textContent = 'الحمد لله'; }
-      else { const cal = Math.ceil(daysRemaining / pace); document.getElementById('qada-eta-duration').textContent = cal >= 365 ? `~${(cal / 365).toFixed(1)} سنة` : `${cal} يوم`; const eta = new Date(); eta.setDate(eta.getDate() + cal); document.getElementById('qada-eta-date').textContent = eta.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }); }
-      document.getElementById('qada-cards-list').innerHTML = FARD_PRAYERS.map(p => { const init = Number(state.qadaInitial[p.key] || 0), done = Number(state.qadaDone[p.key] || 0), rem = Math.max(0, init - done); return `<div class="bg-slate-50 dark:bg-slate-800/55 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-3.5 space-y-2"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="text-lg">${p.icon}</span><div><div class="text-sm font-bold">${p.name}</div><div class="text-[11px] text-slate-500">منجز: <span class="text-emerald-600 dark:text-emerald-400 font-bold">${done}</span> / ${init}</div></div></div><div class="text-left"><div class="text-base font-extrabold text-amber-600 dark:text-amber-400">${rem}</div><div class="text-[10px] text-slate-500">متبقي</div></div></div><div class="grid grid-cols-3 gap-2"><button onclick="adjustQada('${p.key}', -1)" class="tap-scale py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">-1</button><button onclick="adjustQada('${p.key}', 1)" class="tap-scale py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+1</button><button onclick="adjustQada('${p.key}', 5)" class="tap-scale py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold">+5</button></div></div>`; }).join('');
+
+      const pace = Number(state.settings.qadaPace || 1);
+      document.getElementById('qada-pace-select').value = String(pace);
+      if (daysRemaining === 0) {
+        document.getElementById('qada-eta-duration').textContent = 'مكتمل!';
+        document.getElementById('qada-eta-date').textContent = 'الحمد لله';
+      } else {
+        const cal = Math.ceil(daysRemaining / pace);
+        document.getElementById('qada-eta-duration').textContent = cal >= 365 ? `~${(cal / 365).toFixed(1)} سنة` : `${cal} يوم`;
+        const eta = new Date(); eta.setDate(eta.getDate() + cal);
+        document.getElementById('qada-eta-date').textContent = eta.toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+      }
+
+      const pendingEntries = FARD_PRAYERS.filter(p => (pendingQadaDelta[p.key] || 0) !== 0);
+      const bar = document.getElementById('qada-pending-bar');
+      const sumEl = document.getElementById('qada-pending-summary');
+      if (pendingEntries.length) {
+        sumEl.textContent = pendingEntries.map(p => {
+          const d = pendingQadaDelta[p.key];
+          return `${p.name} (${d > 0 ? '+' + d : d})`;
+        }).join(' • ');
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+
+      document.getElementById('qada-cards-list').innerHTML = FARD_PRAYERS.map(p => {
+        const init = Number(state.qadaInitial[p.key] || 0);
+        const done = Number(state.qadaDone[p.key] || 0);
+        const pend = Number(pendingQadaDelta[p.key] || 0);
+        const previewDone = Math.max(0, Math.min(init, done + pend));
+        const rem = Math.max(0, init - previewDone);
+        const hasPend = pend !== 0;
+
+        return `
+          <div class="rounded-2xl border p-3.5 space-y-2 transition-colors ${hasPend ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-400/60' : 'bg-slate-50 dark:bg-slate-800/55 border-slate-200 dark:border-slate-700/60'}">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">${p.icon}</span>
+                <div>
+                  <div class="text-sm font-bold flex items-center gap-1.5">
+                    <span>${p.name}</span>
+                    ${hasPend ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950">${pend > 0 ? '+' + pend : pend} معلق</span>` : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500">منجز: <span class="text-emerald-600 dark:text-emerald-400 font-bold">${previewDone}</span> / ${init}</div>
+                </div>
+              </div>
+              <div class="text-left">
+                <div class="text-base font-extrabold text-amber-600 dark:text-amber-400">${rem}</div>
+                <div class="text-[10px] text-slate-500">متبقي</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="stageQadaDelta('${p.key}', -1)" class="tap-scale py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">-1</button>
+              <button onclick="stageQadaDelta('${p.key}', 1)" class="tap-scale py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">+1</button>
+              <button onclick="stageQadaDelta('${p.key}', 5)" class="tap-scale py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-700 dark:text-amber-300 text-xs font-bold">+5</button>
+            </div>
+          </div>
+        `;
+      }).join('');
       updateHeader();
     }
 
@@ -780,9 +865,32 @@
       document.getElementById('stats-nawafil-breakdown').innerHTML = NAWAFIL_ITEMS.filter(i => !i.isTaraweeh || state.settings.showTaraweeh || byItem[i.key] > 0).map(i => { const v = byItem[i.key] || 0; return `<div class="space-y-1"><div class="flex justify-between text-xs"><span>${i.icon} ${i.name}</span><span class="font-bold text-emerald-600">${v} ركعة</span></div><div class="w-full h-2 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${v > 0 ? Math.max(4, Math.round((v / mv) * 100)) : 0}%"></div></div></div>`; }).join('');
     }
 
+    function markQadaDirty() {
+      qadaDirty = true;
+      const btn = document.getElementById('save-qada-btn');
+      const badge = document.getElementById('qada-dirty-badge');
+      if (btn) {
+        btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-400 text-slate-950 font-extrabold text-xs shadow transition-colors';
+        btn.textContent = 'تأكيد وحفظ التعديلات ✓';
+      }
+      if (badge) badge.classList.remove('hidden');
+    }
+
+    function clearQadaDirty() {
+      qadaDirty = false;
+      const btn = document.getElementById('save-qada-btn');
+      const badge = document.getElementById('qada-dirty-badge');
+      if (btn) {
+        btn.className = 'tap-scale w-full py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs transition-colors';
+        btn.textContent = 'حفظ التعديلات';
+      }
+      if (badge) badge.classList.add('hidden');
+    }
+
     function saveUserNameFromSettings() { state.userName = document.getElementById('settings-name-input').value.trim(); saveState(); updateHeader(); showToast('تم حفظ الاسم ✓'); }
     function toggleDailyFardSetting() { state.settings.showDailyFard = !state.settings.showDailyFard; saveState(); syncBottomNav(); renderSettings(); showToast(state.settings.showDailyFard ? 'تم إضافة صفحة فروض اليوم' : 'تم إخفاء صفحة فروض اليوم'); }
     function toggleTaraweehSetting() { state.settings.showTaraweeh = !state.settings.showTaraweeh; saveState(); renderSettings(); renderNawafil(); showToast(state.settings.showTaraweeh ? 'تم إظهار التراويح' : 'تم إخفاء التراويح'); }
+
     function renderSettings() {
       applyTheme(); document.getElementById('settings-name-input').value = state.userName || '';
       const fSw = document.getElementById('settings-fard-switch'), fKn = document.getElementById('settings-fard-knob');
@@ -790,9 +898,26 @@
       const tSw = document.getElementById('settings-taraweeh-switch'), tKn = document.getElementById('settings-taraweeh-knob');
       tSw.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center ${state.settings.showTaraweeh ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-700'}`; tKn.className = `w-5 h-5 rounded-full bg-white shadow transform transition-transform ${state.settings.showTaraweeh ? '-translate-x-5' : 'translate-x-0'}`;
       if (state.prayerTimes) { const t = state.prayerTimes; document.getElementById('prayer-times-preview').textContent = `الفجر ${t.Fajr} • الظهر ${t.Dhuhr} • العصر ${t.Asr} • المغرب ${t.Maghrib} • العشاء ${t.Isha}`; }
-      document.getElementById('settings-qada-inputs').innerHTML = FARD_PRAYERS.map(p => `<div class="grid grid-cols-3 items-center gap-2"><label class="text-xs font-bold">${p.icon} ${p.name}</label><input id="input-init-${p.key}" type="number" min="0" value="${Number(state.qadaInitial[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-center" /><input id="input-done-${p.key}" type="number" min="0" value="${Number(state.qadaDone[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-600 font-bold text-center" /></div>`).join('');
+      document.getElementById('settings-qada-inputs').innerHTML = FARD_PRAYERS.map(p => `<div class="grid grid-cols-3 items-center gap-2"><label class="text-xs font-bold">${p.icon} ${p.name}</label><input id="input-init-${p.key}" type="number" min="0" oninput="markQadaDirty()" value="${Number(state.qadaInitial[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-center" /><input id="input-done-${p.key}" type="number" min="0" oninput="markQadaDirty()" value="${Number(state.qadaDone[p.key] || 0)}" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-600 font-bold text-center" /></div>`).join('');
+      clearQadaDirty();
     }
-    function saveManualQada() { FARD_PRAYERS.forEach(p => { const init = Math.max(0, parseInt(document.getElementById(`input-init-${p.key}`).value, 10) || 0), done = Math.max(0, Math.min(init, parseInt(document.getElementById(`input-done-${p.key}`).value, 10) || 0)); state.qadaInitial[p.key] = init; state.qadaDone[p.key] = done; }); state.lastQadaUpdateDate = getTodayDateStr(); saveState(); updateHeader(); showToast('تم حفظ تعديلات القضاء ✓'); }
+
+    function saveManualQada() {
+      FARD_PRAYERS.forEach(p => {
+        const init = Math.max(0, parseInt(document.getElementById(`input-init-${p.key}`).value, 10) || 0);
+        const done = Math.max(0, Math.min(init, parseInt(document.getElementById(`input-done-${p.key}`).value, 10) || 0));
+        state.qadaInitial[p.key] = init;
+        state.qadaDone[p.key] = done;
+      });
+      pendingQadaDelta = {};
+      state.lastQadaUpdateDate = getTodayDateStr();
+      saveState();
+      updateHeader();
+      renderQada();
+      renderStats();
+      clearQadaDirty();
+      showToast('تم تأكيد وحفظ تعديلات القضاء ✓');
+    }
 
     function requestNotifPermission() { if (!('Notification' in window)) return showToast('المتصفح لا يدعم الإشعارات'); Notification.requestPermission().then(p => showToast(p === 'granted' ? 'تم تفعيل الإشعارات ✓' : 'تم رفض الإذن')); }
     function dismissReminderBanner() { document.getElementById('reminder-banner').classList.add('hidden'); }
@@ -809,9 +934,9 @@
     }
 
     function openResetTodayModal() { openConfirmModal('تصفير نوافل اليوم', 'سيتم تصفير عدّادات النوافل لليوم المعروض فقط.', () => { state.nawafilLogs[selectedDateStr] = {}; saveState(); renderNawafil(); showToast('تم تصفير نوافل اليوم'); }); }
-    function openResetAllModal() { openConfirmModal('إعادة ضبط البيانات', 'سيتم مسح جميع البيانات وإعادة الترحيب.', () => { state = getDefaultState(); saveState(); applyTheme(); syncBottomNav(); openOnboardingModal(); }); }
+    function openResetAllModal() { openConfirmModal('إعادة ضبط البيانات', 'سيتم مسح جميع البيانات وإعادة الترحيب.', () => { pendingQadaDelta = {}; state = getDefaultState(); saveState(); applyTheme(); syncBottomNav(); openOnboardingModal(); }); }
     function exportData() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `rafeeq-backup-${getTodayDateStr()}.json`; a.click(); }
-    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); state = { ...getDefaultState(), ...p }; saveState(); applyTheme(); syncBottomNav(); updateHeader(); switchTab(state.settings.showDailyFard ? 'today' : 'qada'); showToast('تم الاستيراد ✓'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
+    function importData(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); pendingQadaDelta = {}; state = { ...getDefaultState(), ...p }; saveState(); applyTheme(); syncBottomNav(); updateHeader(); switchTab(state.settings.showDailyFard ? 'today' : 'qada'); showToast('تم الاستيراد ✓'); } catch { showToast('ملف غير صالح'); } }; r.readAsText(f); e.target.value = ''; }
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(); syncBottomNav(); updateHeader();
