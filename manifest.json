@@ -1,7 +1,9 @@
 {
   "name": "رفيق القضاء والنوافل",
   "short_name": "رفيق القضاء",
+  "id": "/rafeeq-app/",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
